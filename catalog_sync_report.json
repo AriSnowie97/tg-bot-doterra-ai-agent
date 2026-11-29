@@ -1,0 +1,157 @@
+{
+  "markets_checked": 18,
+  "markets_healthy": 9,
+  "healthy_market_codes": [
+    "NZ",
+    "AU",
+    "ZA",
+    "IL",
+    "KR",
+    "SG",
+    "JP",
+    "BR",
+    "MX"
+  ],
+  "total_discovered": 311,
+  "added": [
+    {
+      "slug": "targeted-solutions-detox-bundle",
+      "title": "Detox Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-digestive-bundle",
+      "title": "Digestive Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-focus-bundle",
+      "title": "Focus Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-hormone-bundle",
+      "title": "Hormone Health Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-immune-bundle",
+      "title": "Immune Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-metabolic-bundle",
+      "title": "Metabolic Health Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-pain-bundle",
+      "title": "Pain Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-sleep-bundle",
+      "title": "Sleep Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-stress-bundle",
+      "title": "Stress Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "bergamot-mint",
+      "title": "Bergamot Mint Oil",
+      "category": "Ефірні олії",
+      "markets": [
+        "AU",
+        "NZ",
+        "ZA"
+      ],
+      "has_image": false
+    },
+    {
+      "slug": "beautiful-touch",
+      "title": "Beautiful Touch Oil",
+      "category": "Ролери (Touch)",
+      "markets": [
+        "ZA",
+        "MX"
+      ],
+      "has_image": false
+    },
+    {
+      "slug": "desert-sand",
+      "title": "Desert Sand Oil",
+      "category": "Ефірні олії",
+      "markets": [
+        "AU",
+        "NZ"
+      ],
+      "has_image": false
+    },
+    {
+      "slug": "aroma-lite-diffuser",
+      "title": "Aroma Lite Diffuser",
+      "category": "Дифузори",
+      "markets": [
+        "SG"
+      ],
+      "has_image": false
+    },
+    {
+      "slug": "baking-spice",
+      "title": "Baking Spice",
+      "category": "Ефірні олії",
+      "markets": [
+        "MX"
+      ],
+      "has_image": false
+    }
+  ],
+  "restored": [],
+  "archived": [],
+  "archive_skipped_reason": "",
+  "errors": [],
+  "translated": [],
+  "deduped": {
+    "merged": [],
+    "removed": []
+  }
+}
