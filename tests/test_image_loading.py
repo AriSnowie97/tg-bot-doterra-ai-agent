@@ -119,6 +119,40 @@ def test_verify_markdown_file_image(tmp_path: Path):
         assert res["status_code"] == 200
 
 
+def test_canonical_alias_regional_products():
+    from src.catalog_sync.service import _canonical_alias
+
+    assert _canonical_alias("orange") == "wild-orange"
+    assert _canonical_alias("doterra-orange") == "wild-orange"
+    assert _canonical_alias("melaleuca") == "tea-tree"
+    assert _canonical_alias("doterra-melaleuca") == "tea-tree"
+    assert _canonical_alias("tea-tree-oil") == "tea-tree"
+    assert _canonical_alias("doterra-touch-tea-tree") == "tea-tree-touch"
+    assert _canonical_alias("past-tense") == "pasttense"
+    assert _canonical_alias("pb-assist-stick") == "pb-assist-plus"
+    assert _canonical_alias("petal-diffuser-2-0") == "petal-diffuser"
+    assert _canonical_alias("pebble-diffuser-with-sunny-citrus-oil") == "pebble-diffuser"
+    assert _canonical_alias("myst-diffuser-and-malama-oil") == "myst-diffuser"
+    assert _canonical_alias("phossil-mineral-capsule") == "phossil-mineral-capsule"
+
+
+def test_collect_articles_dynamic_fallbacks_no_empty_images():
+    from src.web.app import _collect_articles
+
+    mock_overrides = [
+        {"slug": "orange", "title_ua": "Оранже", "image_url": "https://www.doterra.com/medias/pool=wave0.jpg", "md_ua": "# Оранже\n\n**Категорія:** Ефірні олії", "change_type": "new"},
+        {"slug": "myst-diffuser-and-malama-oil", "title_ua": "Дифузер Myst", "image_url": "https://www.doterra.com/medias/60228432-za-en-web.jpg", "md_ua": "# Дифузер Myst\n\n**Категорія:** Дифузори", "change_type": "new"},
+        {"slug": "petal-diffuser-2-0", "title_ua": "Дифузор Петал 2.0", "image_url": "https://www.doterra.com/medias/60209214-mx-es-web.jpg", "md_ua": "# Дифузор Петал 2.0\n\n**Категорія:** Дифузори", "change_type": "new"},
+        {"slug": "phossil-mineral-capsule", "title_ua": "PHOSSIL Капсули", "image_url": "https://www.doterra.com/medias/pool=wave0.jpg", "md_ua": "# PHOSSIL Капсули\n\n**Категорія:** БАДи", "change_type": "new"},
+    ]
+
+    with patch("src.web.app.get_catalog_overrides", return_value=(mock_overrides, set())):
+        articles = _collect_articles("ua", "http://localhost")
+        whats_new = [a for a in articles if a.get("update_type") in ("new", "holiday", "returned")]
+        for a in whats_new:
+            assert a.get("image"), f"Card {a['slug']} ({a['title']}) has empty image!"
+
+
 def test_all_catalog_products_have_valid_images():
     """Перевіряє, що в реальному каталозі товарів UA та EN немає жодного битого фото (404/403)."""
     project_root = Path(__file__).resolve().parent.parent

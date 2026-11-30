@@ -215,7 +215,7 @@ _ALIAS_SUFFIX_RE = re.compile(
     r"detoxification|rejuvenating|inspiring|invigorating|encouraging|comforting|reassuring|"
     r"renewing|holiday|seasonal|sunshine|essential-oil|essential|oil|fixed|air-blend|"
     r"metabolic-blend|massage-blend|outback-blend|cellular-complex-15|cellular-complex|"
-    r"roll-on|plus|5ml|10ml|15ml|jp|kr|eu|uk|au|nz|za|br|mx|ca|us|sg|il))+|-blend$",
+    r"roll-on|plus|5ml|10ml|15ml|jp|kr|eu|uk|au|nz|za|br|mx|ca|us|sg|il))(?=-|$)|-blend$",
     re.IGNORECASE,
 )
 
@@ -243,8 +243,19 @@ _REGIONAL_ALIAS_MAP: dict[str, str] = {
     "zengest": "digestzen",
     "xeo-mega": "eo-mega",
     "protecting-shampoo": "salon-essentials-protecting-shampoo",
+    "doterra-protecting-shampoo": "salon-essentials-protecting-shampoo",
     "on-guard-drops": "doterra-on-guard-protecting-throat-drops",
     "on-guard-throat-drops": "doterra-on-guard-protecting-throat-drops",
+    "doterra-on-guard-drops": "doterra-on-guard-protecting-throat-drops",
+    "orange": "wild-orange",
+    "doterra-orange": "wild-orange",
+    "melaleuca": "tea-tree",
+    "doterra-melaleuca": "tea-tree",
+    "tea-tree": "tea-tree",
+    "tea-tree-oil": "tea-tree",
+    "doterra-tea-tree-oil": "tea-tree",
+    "doterra-tea-tree": "tea-tree",
+    "tea-tree-essential-oil": "tea-tree",
     "touch-tea-tree": "tea-tree-touch",
     "doterra-touch-tea-tree": "tea-tree-touch",
     "tea-tree-touch-oil": "tea-tree-touch",
@@ -256,6 +267,62 @@ _REGIONAL_ALIAS_MAP: dict[str, str] = {
     "cinnamon": "cinnamon-bark",
     "cinnamon-oil": "cinnamon-bark",
     "clementine-oil": "clementine",
+    "past-tense": "pasttense",
+    "doterra-pasttense": "pasttense",
+    "pasttense-touch": "pasttense",
+    "past-tense-touch": "pasttense",
+    "past-tense-roll-on": "pasttense",
+    "pb-assist-stick": "pb-assist-plus",
+    "pb-assist": "pb-assist-plus",
+    "petal-diffuser-2-0": "petal-diffuser",
+    "petal-2-0-diffuser": "petal-diffuser",
+    "petal-diffuser-2": "petal-diffuser",
+    "pebble-diffuser-with-sunny-citrus-oil": "pebble-diffuser",
+    "pebble-diffuser-sunny-citrus": "pebble-diffuser",
+    "myst-diffuser-and-malama-oil": "myst-diffuser",
+    "myst-diffuser-malama-oil": "myst-diffuser",
+    "myst-diffuser-malama": "myst-diffuser",
+    "phossil-minerals-original-2-pack": "phossil-minerals-original",
+    "doterra-phossil-minerals-original-2-pack": "phossil-minerals-original",
+    "phossil-minerals-cassis-2-pack": "phossil-minerals-cassis",
+    "doterra-phossil-minerals-cassis-2-pack": "phossil-minerals-cassis",
+    "doterra-phossil-mineral-capsule": "phossil-mineral-capsule",
+}
+
+# Офіційні перевірені робочі фото для нових продуктів регіональних ринків
+KNOWN_PRODUCT_IMAGES: dict[str, str] = {
+    # Дифузори
+    "petal-diffuser": "https://prd-evo-content.doterra.com/europe/images/products/diffusers/petal-2-large-1390x1350px-eu.png",
+    "petal-diffuser-2-0": "https://prd-evo-content.doterra.com/europe/images/products/diffusers/petal-2-large-1390x1350px-eu.png",
+    "petal-2-0-diffuser": "https://prd-evo-content.doterra.com/europe/images/products/diffusers/petal-2-large-1390x1350px-eu.png",
+    "petal-diffuser-2": "https://prd-evo-content.doterra.com/europe/images/products/diffusers/petal-2-large-1390x1350px-eu.png",
+    "myst-diffuser": "https://prd-evo-content.doterra.com/apac/korea/images/product-imagery/special-offer-imagery/original_60228432_wall-diffuser_ko_kr_web_tall-650.png",
+    "myst-diffuser-and-malama-oil": "https://prd-evo-content.doterra.com/apac/korea/images/product-imagery/special-offer-imagery/original_60228432_wall-diffuser_ko_kr_web_tall-650.png",
+    "myst-diffuser-malama-oil": "https://prd-evo-content.doterra.com/apac/korea/images/product-imagery/special-offer-imagery/original_60228432_wall-diffuser_ko_kr_web_tall-650.png",
+    "myst-diffuser-malama": "https://prd-evo-content.doterra.com/apac/korea/images/product-imagery/special-offer-imagery/original_60228432_wall-diffuser_ko_kr_web_tall-650.png",
+    "pebble-diffuser": "https://www.doterra.com/medias/2x3-600x900-60213978-pebble-diffuser-us-en-web.png?context=bWFzdGVyfHJvb3R8MzMzNjcxfGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyZzFaQzlvTVRjdk16QXpPVE13TkRRd01EZzVPVEF2TW5nelh6WXdNSGc1TURCZk5qQXlNVE01TnpoZmNHVmlZbXhsWDJScFptWjFjMlZ5WDNWelgyVnVYM2RsWWk1d2JtY3w2MWQ0MTVhZDEyYjNlODZlMjg4ZTU4Nzg2MWNlMGRmMThkNTIxZjgzZDkyYjFjN2E4NzU5OGY5Y2VjMTVlMDcy",
+    "pebble-diffuser-with-sunny-citrus-oil": "https://www.doterra.com/medias/2x3-600x900-60213978-pebble-diffuser-us-en-web.png?context=bWFzdGVyfHJvb3R8MzMzNjcxfGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyZzFaQzlvTVRjdk16QXpPVE13TkRRd01EZzVPVEF2TW5nelh6WXdNSGc1TURCZk5qQXlNVE01TnpoZmNHVmlZbXhsWDJScFptWjFjMlZ5WDNWelgyVnVYM2RsWWk1d2JtY3w2MWQ0MTVhZDEyYjNlODZlMjg4ZTU4Nzg2MWNlMGRmMThkNTIxZjgzZDkyYjFjN2E4NzU5OGY5Y2VjMTVlMDcy",
+    "pebble-diffuser-sunny-citrus": "https://www.doterra.com/medias/2x3-600x900-60213978-pebble-diffuser-us-en-web.png?context=bWFzdGVyfHJvb3R8MzMzNjcxfGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyZzFaQzlvTVRjdk16QXpPVE13TkRRd01EZzVPVEF2TW5nelh6WXdNSGc1TURCZk5qQXlNVE01TnpoZmNHVmlZbXhsWDJScFptWjFjMlZ5WDNWelgyVnVYM2RsWWk1d2JtY3w2MWQ0MTVhZDEyYjNlODZlMjg4ZTU4Nzg2MWNlMGRmMThkNTIxZjgzZDkyYjFjN2E4NzU5OGY5Y2VjMTVlMDcy",
+
+    # БАДи / Японська мінеральна лінійка PHOSSIL
+    "phossil-minerals-original": "https://www.doterra-info.jp/lp/phossil-mineral/assets/img/og/og-img.jpg",
+    "phossil-minerals-original-2-pack": "https://www.doterra-info.jp/lp/phossil-mineral/assets/img/og/og-img.jpg",
+    "doterra-phossil-minerals-original-2-pack": "https://www.doterra-info.jp/lp/phossil-mineral/assets/img/og/og-img.jpg",
+    "phossil-mineral-capsule": "https://www.doterra-info.jp/lp/phossil-mineral/assets/img/og/og-img.jpg",
+    "phossil-minerals-cassis": "https://www.doterra-info.jp/lp/phossil-mineral/assets/img/og/og-img.jpg",
+    "phossil-minerals-cassis-2-pack": "https://www.doterra-info.jp/lp/phossil-mineral/assets/img/og/og-img.jpg",
+    "doterra-phossil-minerals-cassis-2-pack": "https://www.doterra-info.jp/lp/phossil-mineral/assets/img/og/og-img.jpg",
+    "pb-assist-stick": "https://www.doterra.com/medias/PB-Assist-Sticks-Product-Page-Images-preview-link-image.jpg?context=bWFzdGVyfHJvb3R8NDMyMTM1fGltYWdlL2pwZWd8YzNsekxXMWhjM1JsY2k5eWIyOTBMMmd3WXk5b1pXRXZNamszT1RFNE9UUTFOamc1T1RBdlVFSWdRWE56YVhOMEt5QlRkR2xqYTNNZ1VISnZaSFZqZENCUVlXZGxJRWx0WVdkbGMxOXdjbVYyYVdWM0lHeHBibXNnYVcxaFoyVXVhbkJufGIwODQyMTE5NjVjNWI1NWRkOTQ4ZDdhNDM5YTUwODllZWI2NmM4OWZhN2RlYzg5YjMwOTQ4YTI0NTM2MTBmYWQ",
+    "pb-assist-plus": "https://www.doterra.com/medias/PB-Assist-Sticks-Product-Page-Images-preview-link-image.jpg?context=bWFzdGVyfHJvb3R8NDMyMTM1fGltYWdlL2pwZWd8YzNsekxXMWhjM1JsY2k5eWIyOTBMMmd3WXk5b1pXRXZNamszT1RFNE9UUTFOamc1T1RBdlVFSWdRWE56YVhOMEt5QlRkR2xqYTNNZ1VISnZaSFZqZENCUVlXZGxJRWx0WVdkbGMxOXdjbVYyYVdWM0lHeHBibXNnYVcxaFoyVXVhbkJufGIwODQyMTE5NjVjNWI1NWRkOTQ4ZDdhNDM5YTUwODllZWI2NmM4OWZhN2RlYzg5YjMwOTQ4YTI0NTM2MTBmYWQ",
+
+    # Догляд за волоссям та горлом
+    "salon-essentials-protecting-shampoo": "https://www.doterra.com/medias/2x3-546x819-60208440-protecting-shampoo-us-en-web.png?context=bWFzdGVyfHJvb3R8ODY2ODV8aW1hZ2UvcG5nfGMzbHpMVzFoYzNSbGNpOXliMjkwTDJneFlpOW9aVFF2TXpBM01qUXhNREU1TXpFd016Z3ZNbmd6WHpVME5uZzRNVGxmTmpBeU1EZzBOREJmY0hKdmRHVmpkR2x1WjE5emFHRnRjRzl2WDNWelgyVnVYM2RsWWk1d2JtY3w3ODE1OGJkYmNjYTczYjJlMTY0MWNlNDAxMGM3YjNmMjUxN2I4ODhjM2FiNzQ3MDA0ODgwOWVjZjc1MTU0Yjg5",
+    "protecting-shampoo": "https://www.doterra.com/medias/2x3-546x819-60208440-protecting-shampoo-us-en-web.png?context=bWFzdGVyfHJvb3R8ODY2ODV8aW1hZ2UvcG5nfGMzbHpMVzFoYzNSbGNpOXliMjkwTDJneFlpOW9aVFF2TXpBM01qUXhNREU1TXpFd016Z3ZNbmd6WHpVME5uZzRNVGxmTmpBeU1EZzBOREJmY0hKdmRHVmpkR2x1WjE5emFHRnRjRzl2WDNWelgyVnVYM2RsWWk1d2JtY3w3ODE1OGJkYmNjYTczYjJlMTY0MWNlNDAxMGM3YjNmMjUxN2I4ODhjM2FiNzQ3MDA0ODgwOWVjZjc1MTU0Yjg5",
+    "doterra-protecting-shampoo": "https://www.doterra.com/medias/2x3-546x819-60208440-protecting-shampoo-us-en-web.png?context=bWFzdGVyfHJvb3R8ODY2ODV8aW1hZ2UvcG5nfGMzbHpMVzFoYzNSbGNpOXliMjkwTDJneFlpOW9aVFF2TXpBM01qUXhNREU1TXpFd016Z3ZNbmd6WHpVME5uZzRNVGxmTmpBeU1EZzBOREJmY0hKdmRHVmpkR2x1WjE5emFHRnRjRzl2WDNWelgyVnVYM2RsWWk1d2JtY3w3ODE1OGJkYmNjYTczYjJlMTY0MWNlNDAxMGM3YjNmMjUxN2I4ODhjM2FiNzQ3MDA0ODgwOWVjZjc1MTU0Yjg5",
+    "doterra-on-guard-protecting-throat-drops": "https://www.doterra.com/medias/2x3-600x900-34050001-onguard-throat-us-english-web.png?context=bWFzdGVyfHJvb3R8MzM1NjQ5fGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyZzVaUzlvT1RVdk16QTNNemsxTURrd01UZzJOVFF2TW5nelh6WXdNSGc1TURCZk16UXdOVEF3TURGZmIyNW5kV0Z5WkY5MGFISnZZWFJmZFhOZlpXNW5iR2x6YUY5M1pXSXVjRzVufGY4YzcyYjdlOWM5YzhiMjM2YjYxNmQ3NzZjYjg1YjFiOGY2ZmM1ZTU0MTFhMTc0YTFkZTEzZmExMzk1MTI0NDM",
+    "on-guard-drops": "https://www.doterra.com/medias/2x3-600x900-34050001-onguard-throat-us-english-web.png?context=bWFzdGVyfHJvb3R8MzM1NjQ5fGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyZzVaUzlvT1RVdk16QTNNemsxTURrd01UZzJOVFF2TW5nelh6WXdNSGc1TURCZk16UXdOVEF3TURGZmIyNW5kV0Z5WkY5MGFISnZZWFJmZFhOZlpXNW5iR2x6YUY5M1pXSXVjRzVufGY4YzcyYjdlOWM5YzhiMjM2YjYxNmQ3NzZjYjg1YjFiOGY2ZmM1ZTU0MTFhMTc0YTFkZTEzZmExMzk1MTI0NDM",
+    "on-guard-throat-drops": "https://www.doterra.com/medias/2x3-600x900-34050001-onguard-throat-us-english-web.png?context=bWFzdGVyfHJvb3R8MzM1NjQ5fGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyZzVaUzlvT1RVdk16QTNNemsxTURrd01UZzJOVFF2TW5nelh6WXdNSGc1TURCZk16UXdOVEF3TURGZmIyNW5kV0Z5WkY5MGFISnZZWFJmZFhOZlpXNW5iR2x6YUY5M1pXSXVjRzVufGY4YzcyYjdlOWM5YzhiMjM2YjYxNmQ3NzZjYjg1YjFiOGY2ZmM1ZTU0MTFhMTc0YTFkZTEzZmExMzk1MTI0NDM",
+    "doterra-on-guard-drops": "https://www.doterra.com/medias/2x3-600x900-34050001-onguard-throat-us-english-web.png?context=bWFzdGVyfHJvb3R8MzM1NjQ5fGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyZzVaUzlvT1RVdk16QTNNemsxTURrd01UZzJOVFF2TW5nelh6WXdNSGc1TURCZk16UXdOVEF3TURGZmIyNW5kV0Z5WkY5MGFISnZZWFJmZFhOZlpXNW5iR2x6YUY5M1pXSXVjRzVufGY4YzcyYjdlOWM5YzhiMjM2YjYxNmQ3NzZjYjg1YjFiOGY2ZmM1ZTU0MTFhMTc0YTFkZTEzZmExMzk1MTI0NDM",
 }
 
 _CATEGORY_PREFIX_RE = re.compile(
@@ -729,6 +796,12 @@ async def run_catalog_sync(
         if cand_title_key:
             known_static_titles.add(cand_title_key)
 
+        sync_img = meta.get("image_url", "")
+        if any(b in sync_img.lower() for b in ("-za-en-web.", "-sg-en-web.", "-il-en-web.", "-mx-es-web.", "-br-pt-web.", "pool=wave0", "fallback_image", "prod-unavailable")):
+            sync_img = ""
+        if not sync_img:
+            sync_img = KNOWN_PRODUCT_IMAGES.get(slug) or KNOWN_PRODUCT_IMAGES.get(_canonical_alias(slug), "")
+
         item = {
             "slug": slug,
             "title_ua": title_ua,
@@ -737,7 +810,7 @@ async def run_catalog_sync(
             "category_en": cat_en,
             "short_ua": _extract_short(md_ua),
             "short_en": _extract_short(md_en),
-            "image_url": meta.get("image_url", ""),
+            "image_url": sync_img,
             "md_ua": md_ua,
             "md_en": md_en,
             "markets": info["markets"],
@@ -1086,8 +1159,10 @@ def deduplicate_dynamic_overrides(dry_run: bool = False) -> dict:
         t_ua = _normalize_title_key(ov.get("title_ua") or "")
         t_en = _normalize_title_key(ov.get("title_en") or "")
 
+        canon = _canonical_alias(ov_slug)
         matched_static = (
             static_slugs.get(ov_slug) and ov_slug
+            or (static_slugs.get(canon) and canon)
             or static_compact.get(comp)
             or (static_titles.get(t_en) if t_en else None)
             or (static_titles.get(t_ua) if t_ua else None)
