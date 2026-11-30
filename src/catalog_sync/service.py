@@ -242,6 +242,20 @@ _REGIONAL_ALIAS_MAP: dict[str, str] = {
     "lifelong-vitality-pack-llv": "lifelong-vitality-pack",
     "zengest": "digestzen",
     "xeo-mega": "eo-mega",
+    "protecting-shampoo": "salon-essentials-protecting-shampoo",
+    "on-guard-drops": "doterra-on-guard-protecting-throat-drops",
+    "on-guard-throat-drops": "doterra-on-guard-protecting-throat-drops",
+    "touch-tea-tree": "tea-tree-touch",
+    "doterra-touch-tea-tree": "tea-tree-touch",
+    "tea-tree-touch-oil": "tea-tree-touch",
+    "doterra-tea-tree-touch-oil": "tea-tree-touch",
+    "touch-melissa": "melissa",
+    "doterra-touch-melissa": "melissa",
+    "melissa-touch": "melissa",
+    "doterra-melissa-touch-oil": "melissa",
+    "cinnamon": "cinnamon-bark",
+    "cinnamon-oil": "cinnamon-bark",
+    "clementine-oil": "clementine",
 }
 
 _CATEGORY_PREFIX_RE = re.compile(

@@ -294,6 +294,11 @@ def _get_article_metadata(lang: str, md_path: Path, base_url: str = "", section_
                     image = ""
             break
 
+    if not image and section_name in ("products", "kits"):
+        local_img = IMAGES_DIR / "products" / f"{slug}.jpg"
+        if local_img.exists():
+            image = f"{base_url}/images/products/{slug}.jpg" if base_url else f"/images/products/{slug}.jpg"
+
     # Шукаємо заголовок
     for line in lines:
         if line.startswith("# "):
@@ -551,7 +556,12 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
     seen_compact: set[str] = set()
     seen_titles: set[str] = set()
     active_overrides, archived_slugs = get_catalog_overrides()
-    override_by_slug = {ov["slug"]: ov for ov in active_overrides}
+    override_by_slug: dict[str, dict] = {}
+    for ov in active_overrides:
+        override_by_slug[ov["slug"]] = ov
+        c_alias = _canonical_alias(ov["slug"])
+        if c_alias not in override_by_slug:
+            override_by_slug[c_alias] = ov
 
     for dir_name in DIRECTORIES_TO_SEARCH:
         if lang == "ua":
@@ -578,7 +588,7 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
                     tk = _normalize_title_key(meta.get("title", ""))
                     if tk and len(tk) >= 5:
                         seen_titles.add(tk)
-                ov = override_by_slug.get(item_slug)
+                ov = override_by_slug.get(item_slug) or override_by_slug.get(_canonical_alias(item_slug))
                 if ov:
                     ov_type = ov.get("change_type")
                     has_ov_card = bool(ov.get("md_ua") or ov.get("md_en"))
@@ -624,13 +634,17 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
         short = (ov.get("short_en") or ov.get("short_ua") or "") if lang == "en" else (ov.get("short_ua") or ov.get("short_en") or "")
         tag = (ov.get("category_en") or "Essential Oils") if lang == "en" else (ov.get("category_ua") or "Ефірні олії")
         ov_type = ov.get("change_type") if ov.get("change_type") in ("new", "holiday", "returned") else "new"
+        canon_slug = _canonical_alias(ov_slug)
         local_img = IMAGES_DIR / "products" / f"{ov_slug}.jpg"
+        local_canon_img = IMAGES_DIR / "products" / f"{canon_slug}.jpg"
         if local_img.exists():
             ov_image = f"{base_url}/images/products/{ov_slug}.jpg" if base_url else f"/images/products/{ov_slug}.jpg"
+        elif local_canon_img.exists():
+            ov_image = f"{base_url}/images/products/{canon_slug}.jpg" if base_url else f"/images/products/{canon_slug}.jpg"
         else:
             ov_image = ov.get("image_url", "")
-            if "-za-en-web." in ov_image or "pool=wave0" in ov_image:
-                # Старі регіональні CDN-фото (ZA / wave0) віддають 404 — не передаємо битий URL на фронтенд
+            if any(b in ov_image.lower() for b in ("-za-en-web.", "-sg-en-web.", "-il-en-web.", "-mx-es-web.", "-br-pt-web.", "pool=wave0", "fallback_image", "prod-unavailable")):
+                # Старі регіональні CDN-фото та placeholder-банери віддають 404 — не передаємо битий URL на фронтенд
                 ov_image = ""
         articles.append({
             "slug": ov_slug,
