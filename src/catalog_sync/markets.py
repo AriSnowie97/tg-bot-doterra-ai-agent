@@ -179,7 +179,7 @@ def scan_market(market: MarketConfig, timeout: int = 10) -> dict[str, str]:
     return found
 
 
-def parse_product_page(url: str, timeout: int = 12) -> dict | None:
+def parse_product_page(url: str, timeout: int = 12, verify_live_images: bool = False) -> dict | None:
     """Витягує метадані продукту з офіційної сторінки doterra.com."""
     page = fetch_html(url, timeout=timeout)
     if not page or len(page) < 400:
@@ -210,7 +210,17 @@ def parse_product_page(url: str, timeout: int = 12) -> dict | None:
     # Суворий og:image + фолбек по валідним офіційним фото продукту (відсікаємо fallback-банери та битий pool=wave0)
     def _is_good_image(cand_url: str) -> bool:
         low = cand_url.lower()
-        return is_official_doterra_url(cand_url) and not any(b in low for b in _BAD_IMAGE_SUBSTRINGS)
+        if not (is_official_doterra_url(cand_url) and not any(b in low for b in _BAD_IMAGE_SUBSTRINGS)):
+            return False
+        # Перевіряємо живе завантаження фото за потреби (відсікаємо 404 / 403)
+        if verify_live_images:
+            try:
+                from src.content.image_verifier import verify_image_url
+                ok, _, _ = verify_image_url(cand_url, timeout=3.5)
+                return ok
+            except Exception:
+                return True
+        return True
 
     image_url = ""
     for pat in (
