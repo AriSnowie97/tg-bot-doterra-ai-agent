@@ -32,7 +32,13 @@ from src.memory_handlers import register_memory_handlers, load_profile, remember
 from src.security_log import log_security_event, message_fields
 from handlers.states import AskStates, ScreeningStates, PostAdminStates
 from src.content.sync_content import run_sync
-from src.middleware import RateLimitMiddleware, CallbackRateLimitMiddleware, UserSerialMiddleware, UserSerialMiddleware
+from src.middleware import RateLimitMiddleware, CallbackRateLimitMiddleware, UserSerialMiddleware
+from src.agent.traffic_monitor import (
+    traffic_monitor,
+    USER_AI_RATE_LIMIT_MESSAGE_UA,
+    USER_AI_RATE_LIMIT_MESSAGE_EN,
+)
+from src.LLMProvider.budget import BUDGET_EXCEEDED_MESSAGE, BudgetExceededError
 from src.safety import (
     redact,
     safe_error,
@@ -75,6 +81,7 @@ def _get_channel_id() -> str:
 ADMIN_IDS: set[int] = {
     int(uid) for uid in os.getenv("ADMIN_IDS", "").split(",") if uid.strip().isdigit()
 }
+traffic_monitor.set_exempt_ids(ADMIN_IDS)
 
 
 class AdminFilter(BaseFilter):
@@ -509,6 +516,28 @@ async def command_ask_handler(message: Message, command: CommandObject, state: F
     is_ongoing = conversation_active and (time_gap < 7200) and (last_time_of_day == time_id)
     time_of_day_greeting = None if is_ongoing else time_greeting
 
+    user = getattr(message, "from_user", None)
+    user_id = getattr(user, "id", 0) if user else 0
+    full_name = getattr(user, "full_name", "") if user else ""
+    username = getattr(user, "username", None) if user else None
+    chat_type = getattr(getattr(message, "chat", None), "type", "private")
+    allowed, reason, _ = traffic_monitor.check_and_log_traffic(
+        user_id=user_id,
+        full_name=full_name,
+        username=username,
+        query=ask_text,
+        channel=f"Telegram ({chat_type})",
+    )
+    if not allowed:
+        stop_typing.set()
+        typing_task.cancel()
+        if reason and "global" in reason:
+            await message.reply(BUDGET_EXCEEDED_MESSAGE)
+        else:
+            is_en = detect_is_english(ask_text)
+            await message.reply(USER_AI_RATE_LIMIT_MESSAGE_EN if is_en else USER_AI_RATE_LIMIT_MESSAGE_UA)
+        return
+
     try:
         profile = await load_profile(message)
         response = await generate_response(
@@ -537,6 +566,9 @@ async def command_ask_handler(message: Message, command: CommandObject, state: F
     except Exception as e:
         stop_typing.set()
         typing_task.cancel()
+        if isinstance(e, BudgetExceededError) or "BudgetExceeded" in type(e).__name__:
+            await message.reply(BUDGET_EXCEEDED_MESSAGE)
+            return
         await message.reply("😔 Виникла помилка при обробці запиту. Спробуй ще раз.")
         print(f"[command_ask] Error ({type(e).__name__}): {redact(e)}")
 
@@ -1370,6 +1402,28 @@ async def on_message(message: Message, bot: Bot, state: FSMContext) -> None:
         _keep_typing(bot, message.chat.id, stop_typing, message_thread_id=thread_id)
     )
 
+    user = getattr(message, "from_user", None)
+    user_id = getattr(user, "id", 0) if user else 0
+    full_name = getattr(user, "full_name", "") if user else ""
+    username = getattr(user, "username", None) if user else None
+    chat_type = getattr(getattr(message, "chat", None), "type", "private")
+    allowed, reason, _ = traffic_monitor.check_and_log_traffic(
+        user_id=user_id,
+        full_name=full_name,
+        username=username,
+        query=user_text,
+        channel=f"Telegram ({chat_type})",
+    )
+    if not allowed:
+        stop_typing.set()
+        typing_task.cancel()
+        if reason and "global" in reason:
+            await message.reply(BUDGET_EXCEEDED_MESSAGE)
+        else:
+            is_en = detect_is_english(user_text)
+            await message.reply(USER_AI_RATE_LIMIT_MESSAGE_EN if is_en else USER_AI_RATE_LIMIT_MESSAGE_UA)
+        return
+
     try:
         profile = await load_profile(message)
         response = await generate_response(
@@ -1459,6 +1513,9 @@ async def on_message(message: Message, bot: Bot, state: FSMContext) -> None:
     except Exception as e:
         stop_typing.set()
         typing_task.cancel()
+        if isinstance(e, BudgetExceededError) or "BudgetExceeded" in type(e).__name__:
+            await message.reply(BUDGET_EXCEEDED_MESSAGE)
+            return
         await message.reply(
             "😔 Виникла помилка при обробці запиту. Спробуй ще раз."
         )

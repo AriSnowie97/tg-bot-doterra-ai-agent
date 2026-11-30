@@ -99,6 +99,17 @@ class RateLimitMiddleware(BaseMiddleware):
             if self._window.should_warn(user.id):
                 # Журнал: один запис за вікно на користувача, щоб флуд не роздував логи
                 log_security_event("rate_limit_exceeded", **message_fields(event))
+                try:
+                    from src.agent.traffic_monitor import traffic_monitor
+                    traffic_monitor.log_bot_message_rate_limit(
+                        user_id=getattr(user, "id", 0),
+                        full_name=getattr(user, "full_name", ""),
+                        username=getattr(user, "username", None),
+                        limit=RATE_LIMIT_MESSAGES,
+                        window=RATE_LIMIT_WINDOW,
+                    )
+                except Exception:
+                    pass
                 await event.answer("⏳ Забагато повідомлень. Зачекай хвилинку і спробуй ще раз.")
             return None
 

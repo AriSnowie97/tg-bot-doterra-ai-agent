@@ -439,8 +439,35 @@ async def api_chat(request: ChatRequest, user: dict = Depends(require_telegram_u
     if len(clean_query) > 1000:
         raise HTTPException(status_code=400, detail="Query is too long (max 1000 characters)")
 
+    user_id = user.get("id", 0)
+    first_name = user.get("first_name", "")
+    last_name = user.get("last_name", "")
+    full_name = f"{first_name} {last_name}".strip() or "Mini App User"
+    username = user.get("username")
+
     if is_prompt_injection(clean_query):
-        log_security_event("prompt_injection_attempt", user_id=user.get("id"), channel="mini_app", text_len=len(clean_query))
+        log_security_event("prompt_injection_attempt", user_id=user_id, channel="mini_app", text_len=len(clean_query))
+
+    from src.agent.traffic_monitor import (
+        traffic_monitor,
+        USER_AI_RATE_LIMIT_MESSAGE_UA,
+        USER_AI_RATE_LIMIT_MESSAGE_EN,
+    )
+    from src.agent import detect_is_english
+    from src.LLMProvider.budget import BUDGET_EXCEEDED_MESSAGE
+
+    allowed, reason, _ = traffic_monitor.check_and_log_traffic(
+        user_id=user_id,
+        full_name=full_name,
+        username=username,
+        query=clean_query,
+        channel="Mini App Web",
+    )
+    if not allowed:
+        if reason and "global" in reason:
+            return ChatResponse(response=BUDGET_EXCEEDED_MESSAGE)
+        is_en = detect_is_english(clean_query)
+        return ChatResponse(response=USER_AI_RATE_LIMIT_MESSAGE_EN if is_en else USER_AI_RATE_LIMIT_MESSAGE_UA)
     
     try:
         response_text = await generate_response(clean_query)
@@ -449,9 +476,17 @@ async def api_chat(request: ChatRequest, user: dict = Depends(require_telegram_u
         print(f"[api_chat] Error: {redact(e)}")
         err_str = str(e)
         if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
+            traffic_monitor.log_gemini_429(
+                user_id=user_id,
+                full_name=full_name,
+                username=username,
+                error_details=str(e),
+            )
             return ChatResponse(
                 response="🌿 Зараз тимчасово вичерпано ліміт запитів до Google API (429 Resource Exhausted). Зачекай, будь ласка, трішки або звернись до Наталії Котелянської напряму: https://www.instagram.com/nkotelianska/ 💛"
             )
+        if "BudgetExceeded" in type(e).__name__:
+            return ChatResponse(response=BUDGET_EXCEEDED_MESSAGE)
         raise HTTPException(status_code=500, detail="Помилка при генерації відповіді")
 
 
@@ -509,6 +544,15 @@ async def v1_aroma_ask(
         for item in request.lesson_context[:5]
         if item.text and item.text.strip()
     ]
+
+    from src.agent.traffic_monitor import traffic_monitor
+    traffic_monitor.check_and_log_traffic(
+        user_id=request.user_id or "aroma_academy_service",
+        full_name="Aroma Academy Student",
+        username=None,
+        query=clean_message,
+        channel="Aroma Academy API",
+    )
 
     try:
         raw_answer = await generate_response(

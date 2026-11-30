@@ -114,7 +114,7 @@ class LLMProvider(ABC):
 
                         is_429 = "429" in error_str or "RESOURCE_EXHAUSTED" in error_str
                         if is_429:
-                            print(f"[agent] 429 on model={model}, key=#{key_fingerprint(api_key)} -> next")
+                            print(f"[AI_TRAFFIC] 🛑 429 RESOURCE EXHAUSTED від Google Gemini API (model={model}, key=#{key_fingerprint(api_key)}) -> перемикання на наступний ключ/модель", flush=True)
                             continue
 
                         is_503 = "503" in error_str or "UNAVAILABLE" in error_str
