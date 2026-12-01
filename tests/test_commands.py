@@ -105,3 +105,26 @@ def test_system_prompt_forbids_unprompted_favorite_oil():
     assert "НЕ говори постійно про свій улюблений аромат" in SYSTEM_PROMPT
     assert "КАТЕГОРИЧНО ЗАБОРОНЕНО згадувати про свій улюблений аромат" in SYSTEM_PROMPT
 
+
+def test_aroma_birthday_in_prompt_and_persona_detection():
+    from src.agent.prompt import SYSTEM_PROMPT
+    from src.agent.specialist import is_persona_query
+    from src.stickers import detect_sticker_emojis_for_text
+
+    assert "30.11.2026" in SYSTEM_PROMPT
+    assert "30 листопада 2026" in SYSTEM_PROMPT
+
+    for q in (
+        "Коли у тебе день народження?",
+        "Когда у тебя день рождения?",
+        "З днем народження, Арома!",
+        "When is your birthday?",
+        "Скільки тобі років?",
+    ):
+        assert is_persona_query(q) is True, q
+
+    # Згадка «від народження» про дітей не має вважатися питанням про персону Ароми
+    assert is_persona_query("Чи можна використовувати олію лаванди від народження?") is False
+    assert "🥳" in detect_sticker_emojis_for_text("Коли у тебе день народження?")
+    assert "🥳" in detect_sticker_emojis_for_text("Happy birthday!")
+
