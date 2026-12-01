@@ -125,32 +125,76 @@ def test_canonical_alias_regional_products():
     assert _canonical_alias("orange") == "wild-orange"
     assert _canonical_alias("doterra-orange") == "wild-orange"
     assert _canonical_alias("melaleuca") == "tea-tree"
+    assert _canonical_alias("melaleuca-tea-tree") == "tea-tree"
     assert _canonical_alias("doterra-melaleuca") == "tea-tree"
     assert _canonical_alias("tea-tree-oil") == "tea-tree"
     assert _canonical_alias("doterra-touch-tea-tree") == "tea-tree-touch"
+    assert _canonical_alias("melaleuca-touch") == "tea-tree-touch"
     assert _canonical_alias("past-tense") == "pasttense"
+    assert _canonical_alias("pastentus") == "pasttense"
     assert _canonical_alias("pb-assist-stick") == "pb-assist-plus"
     assert _canonical_alias("petal-diffuser-2-0") == "petal-diffuser"
+    assert _canonical_alias("petal-diffuser-v2") == "petal-diffuser"
     assert _canonical_alias("pebble-diffuser-with-sunny-citrus-oil") == "pebble-diffuser"
-    assert _canonical_alias("myst-diffuser-and-malama-oil") == "myst-diffuser"
+    assert _canonical_alias("myst-diffuser-and-malama-oil") == "myst-diffuser-and-malama"
     assert _canonical_alias("phossil-mineral-capsule") == "phossil-mineral-capsule"
+    assert _canonical_alias("easy-air") == _canonical_alias("doterra-breathe") == "breathe"
+    assert _canonical_alias("easy-air-blend") == _canonical_alias("doterra-breathe") == "breathe"
+    assert _canonical_alias("easy-air-touch") == _canonical_alias("doterra-breathe-touch") == "breathe-touch"
+    assert _canonical_alias("lavender-peace") == _canonical_alias("doterra-serenity") == "serenity"
+    assert _canonical_alias("doterra-abode") == _canonical_alias("abode-refreshing-blend")
+    assert _canonical_alias("doterra-shinrin-yoku") == _canonical_alias("shinrin") == "shinrin"
+    assert _canonical_alias("forest-bathing") == _canonical_alias("shinrin") == "shinrin"
+    assert _canonical_alias("cheer-uplifting-blend-oil-jp") == _canonical_alias("doterra-cheer") == "cheer"
+    assert _canonical_alias("doterra-touch-cheer-blend") == _canonical_alias("doterra-cheer-touch") == "cheer-touch"
+    assert _canonical_alias("doterra-daily-conditioner") == _canonical_alias("salon-essentials-daily-conditioner")
+    assert _canonical_alias("doterra-leave-in-conditioner") == _canonical_alias("salon-essentials-leave-in-conditioner")
 
 
-def test_collect_articles_dynamic_fallbacks_no_empty_images():
+def test_collect_articles_exact_local_images_and_no_wrong_category_fallbacks():
     from src.web.app import _collect_articles
 
     mock_overrides = [
         {"slug": "orange", "title_ua": "Оранже", "image_url": "https://www.doterra.com/medias/pool=wave0.jpg", "md_ua": "# Оранже\n\n**Категорія:** Ефірні олії", "change_type": "new"},
-        {"slug": "myst-diffuser-and-malama-oil", "title_ua": "Дифузер Myst", "image_url": "https://www.doterra.com/medias/60228432-za-en-web.jpg", "md_ua": "# Дифузер Myst\n\n**Категорія:** Дифузори", "change_type": "new"},
-        {"slug": "petal-diffuser-2-0", "title_ua": "Дифузор Петал 2.0", "image_url": "https://www.doterra.com/medias/60209214-mx-es-web.jpg", "md_ua": "# Дифузор Петал 2.0\n\n**Категорія:** Дифузори", "change_type": "new"},
+        {"slug": "myst-diffuser-and-malama", "title_ua": "Дифузер Myst", "image_url": "https://www.doterra.com/medias/60228432-za-en-web.jpg", "md_ua": "# Дифузер Myst\n\n**Категорія:** Дифузори", "change_type": "new"},
+        {"slug": "petal-diffuser-v2", "title_ua": "Дифузор Петал 2.0", "image_url": "https://www.doterra.com/medias/60209214-mx-es-web.jpg", "md_ua": "# Дифузор Петал 2.0\n\n**Категорія:** Дифузори", "change_type": "new"},
+        {"slug": "doterra-mugs-purple", "title_ua": "Фіолетові чашки dōTERRA", "image_url": "https://www.doterra.com/medias/60201090-mx-es-web.jpg", "md_ua": "# Фіолетові чашки", "change_type": "new"},
         {"slug": "phossil-mineral-capsule", "title_ua": "PHOSSIL Капсули", "image_url": "https://www.doterra.com/medias/pool=wave0.jpg", "md_ua": "# PHOSSIL Капсули\n\n**Категорія:** БАДи", "change_type": "new"},
+        {"slug": "brand-new-unknown-product-xyz", "title_ua": "Невідомий товар XYZ", "image_url": "https://www.doterra.com/medias/pool=wave0.jpg", "md_ua": "# Невідомий товар", "category_ua": "Ефірні олії", "change_type": "new"},
     ]
 
     with patch("src.web.app.get_catalog_overrides", return_value=(mock_overrides, set())):
         articles = _collect_articles("ua", "http://localhost")
-        whats_new = [a for a in articles if a.get("update_type") in ("new", "holiday", "returned")]
-        for a in whats_new:
-            assert a.get("image"), f"Card {a['slug']} ({a['title']}) has empty image!"
+        by_slug = {a["slug"]: a for a in articles}
+
+        assert by_slug["myst-diffuser-and-malama"]["image"] == "http://localhost/images/products/myst-diffuser-and-malama.jpg"
+        assert by_slug["petal-diffuser-v2"]["image"] == "http://localhost/images/products/petal-diffuser.jpg"
+        assert by_slug["doterra-mugs-purple"]["image"] == "http://localhost/images/products/doterra-mugs-purple.jpg"
+        assert by_slug["phossil-mineral-capsule"]["image"] == "http://localhost/images/products/phossil-mineral-capsule.jpg"
+        # Невідомий товар НЕ має отримувати фейкове фото іншого товару (напр. Wild Orange)
+        assert by_slug["brand-new-unknown-product-xyz"]["image"] == ""
+
+
+def test_local_regional_product_images_are_valid_jpegs():
+    project_root = Path(__file__).resolve().parent.parent
+    img_dir = project_root / "src" / "content" / "images" / "products"
+    required = [
+        "camellia-seed", "citrus-bloom-touch", "clip-diffuser-ravintsara",
+        "daily-duo", "davana-touch", "ddr-prime-pack", "doterra-malama",
+        "doterra-mugs-purple", "doterra-oregano-touch", "doterra-pur-homme-edp",
+        "doterra-pure-femme-edp", "doterra-sunrise", "easy-air-drops",
+        "essential-oil-stacking-box", "harvest-spice", "kitty-diffuser",
+        "koala-diffuser", "koala-diffuser-lavender", "myst-diffuser-and-malama",
+        "petal-diffuser", "phossil-honey-ginger", "phossil-honey-ginger-2pack",
+        "phossil-mineral-capsule", "phossil-mineral-cassis-2-pack",
+        "phossil-mineral-original-2pk",
+    ]
+    for slug in required:
+        p = img_dir / f"{slug}.jpg"
+        assert p.exists(), f"Missing local product photo: {p}"
+        data = p.read_bytes()
+        assert len(data) > 5000, f"Image too small: {p} ({len(data)} bytes)"
+        assert data[:3] == b"\xff\xd8\xff", f"Invalid JPEG header in {p}"
 
 
 def test_all_catalog_products_have_valid_images():

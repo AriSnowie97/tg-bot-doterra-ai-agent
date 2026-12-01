@@ -710,7 +710,7 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
                 # Старі регіональні CDN-фото та placeholder-банери віддають 404 — не передаємо битий URL на фронтенд
                 ov_image = ""
 
-        # Каскад надійних фолбеків для новинок, щоб не залишати порожні картки без фото
+        # Тільки точний збіг за слагом/аліасом — ніколи не підставляємо фото іншого товару!
         if not ov_image:
             ov_image = (
                 KNOWN_PRODUCT_IMAGES.get(ov_slug)
@@ -722,27 +722,6 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
                 or (static_images_by_slug.get(ov_tk_en) if ov_tk_en else None)
                 or ""
             )
-
-        if not ov_image:
-            category_fallbacks = {
-                "Дифузори": KNOWN_PRODUCT_IMAGES["petal-diffuser"],
-                "Diffusers": KNOWN_PRODUCT_IMAGES["petal-diffuser"],
-                "Ролери (Touch)": static_images_by_slug.get("tea-tree-touch") or "https://www.doterra.com/medias/10ml-tea-tree-touch-60208343-600x900-us.png?context=bWFzdGVyfHJvb3R8MjIwOTczfGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyZzJOUzlvWkdFdk16QTRNVGczTmpVMk1ESTRORFl2TVRCdGJDMTBaV0V0ZEhKbFpTMTBiM1ZqYUMwMk1ESXdPRE0wTXkwMk1EQjRPVEF3TFhWekxuQnVad3xhNGZjOGI4NGRmMjNiMjc0NTU5ZmIxODAxM2EzNTViOTMzMzRjMGU1NjhhMDg3MjM5ZDM0N2MyMWQ3NTJhMDEx",
-                "Roll-ons (Touch)": static_images_by_slug.get("tea-tree-touch") or "https://www.doterra.com/medias/10ml-tea-tree-touch-60208343-600x900-us.png?context=bWFzdGVyfHJvb3R8MjIwOTczfGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyZzJOUzlvWkdFdk16QTRNVGczTmpVMk1ESTRORFl2TVRCdGJDMTBaV0V0ZEhKbFpTMTBiM1ZqYUMwMk1ESXdPRE0wTXkwMk1EQjRPVEF3TFhWekxuQnVad3xhNGZjOGI4NGRmMjNiMjc0NTU5ZmIxODAxM2EzNTViOTMzMzRjMGU1NjhhMDg3MjM5ZDM0N2MyMWQ3NTJhMDEx",
-                "БАДи": KNOWN_PRODUCT_IMAGES["pb-assist-stick"],
-                "Supplements": KNOWN_PRODUCT_IMAGES["pb-assist-stick"],
-                "Догляд за собою": KNOWN_PRODUCT_IMAGES["salon-essentials-protecting-shampoo"],
-                "Personal Care": KNOWN_PRODUCT_IMAGES["salon-essentials-protecting-shampoo"],
-                "Товари для дому": KNOWN_PRODUCT_IMAGES["doterra-on-guard-protecting-throat-drops"],
-                "Home Care": KNOWN_PRODUCT_IMAGES["doterra-on-guard-protecting-throat-drops"],
-                "Набори": KNOWN_PRODUCT_IMAGES["phossil-minerals-original"],
-                "Kits & Collections": KNOWN_PRODUCT_IMAGES["phossil-minerals-original"],
-                "Суміші олій": static_images_by_slug.get("deep-blue") or static_images_by_slug.get("on-guard") or "",
-                "Oil Blends": static_images_by_slug.get("deep-blue") or static_images_by_slug.get("on-guard") or "",
-                "Ефірні олії": static_images_by_slug.get("wild-orange") or static_images_by_slug.get("lavender") or "",
-                "Essential Oils": static_images_by_slug.get("wild-orange") or static_images_by_slug.get("lavender") or "",
-            }
-            ov_image = category_fallbacks.get(tag, "")
 
         articles.append({
             "slug": ov_slug,
@@ -788,6 +767,45 @@ async def api_get_whats_new(lang: str, request: Request):
     )
     return static_updates + db_updates
 
+_BROKEN_DOC_IMG_RE = re.compile(
+    r"^!\[[^\]]*\]\((?:Тут_буде_офіційне_фото_після_завантаження_через_бот|"
+    r"[^)]*(?:New-Default-Image|pool=wave0|-za-en-web\.|-sg-en-web\.|-il-en-web\.|-mx-es-web\.|-br-pt-web\.|fallback_image|prod-unavailable)[^)]*)\)\s*\n*",
+    re.MULTILINE | re.IGNORECASE,
+)
+
+
+def _apply_verified_doc_image(slug: str, md_text: str) -> str:
+    """Підставляє локальне студійне фото (якщо є) або точне перевірене фото, і прибирає биті регіональні URL."""
+    from src.catalog_sync.service import KNOWN_PRODUCT_IMAGES, _canonical_alias
+
+    img_slug = slugify(slug)
+    canon_slug = _canonical_alias(img_slug)
+    local_img = IMAGES_DIR / "products" / f"{img_slug}.jpg"
+    local_canon_img = IMAGES_DIR / "products" / f"{canon_slug}.jpg"
+
+    chosen_local = None
+    if local_img.exists():
+        chosen_local = f"/images/products/{img_slug}.jpg"
+    elif local_canon_img.exists():
+        chosen_local = f"/images/products/{canon_slug}.jpg"
+
+    if chosen_local:
+        local_md_img = f"![doTERRA Product]({chosen_local})"
+        if re.match(r"^\s*!\[[^\]]*\]\([^)]*\)", md_text):
+            return re.sub(r"^\s*!\[[^\]]*\]\([^)]*\)", local_md_img, md_text, count=1)
+        return f"{local_md_img}\n\n{md_text}"
+
+    # Прибираємо биті регіональні CDN-фото та заглушки
+    md_text = _BROKEN_DOC_IMG_RE.sub("", md_text, count=1)
+
+    # Якщо після очищення фото немає, підставляємо точне перевірене фото для цього продукту (якщо воно відоме)
+    if not re.match(r"^\s*!\[[^\]]*\]\([^)]*\)", md_text):
+        known_img = KNOWN_PRODUCT_IMAGES.get(img_slug) or KNOWN_PRODUCT_IMAGES.get(canon_slug)
+        if known_img:
+            md_text = f"![doTERRA Product]({known_img})\n\n{md_text}"
+    return md_text
+
+
 @app.get("/api/docs/{slug}/{lang}")
 async def api_get_doc(slug: str, lang: str, request: Request):
     """Повертає відрендерений HTML статті у форматі JSON для React-додатку."""
@@ -823,42 +841,7 @@ async def api_get_doc(slug: str, lang: str, request: Request):
             raise HTTPException(status_code=404, detail=f"Документ '{slug}' не знайдено")
 
         md_text = target_path.read_text(encoding="utf-8")
-    # Прибираємо плейсхолдер або биті wave0/ZA CDN зображення, і підставляємо локальне студійне фото якщо воно є
-    img_slug = slugify(slug)
-    local_product_img = IMAGES_DIR / "products" / f"{img_slug}.jpg"
-    if local_product_img.exists():
-        local_md_img = f"![doTERRA Product](/images/products/{img_slug}.jpg)"
-        if re.match(r"^\s*!\[[^\]]*\]\([^)]*\)", md_text):
-            md_text = re.sub(
-                r"^\s*!\[[^\]]*\]\([^)]*\)",
-                local_md_img,
-                md_text,
-                count=1,
-            )
-        else:
-            md_text = f"{local_md_img}\n\n{md_text}"
-    else:
-        from src.catalog_sync.service import KNOWN_PRODUCT_IMAGES, _canonical_alias
-        known_img = KNOWN_PRODUCT_IMAGES.get(img_slug) or KNOWN_PRODUCT_IMAGES.get(_canonical_alias(img_slug))
-        if known_img:
-            known_md_img = f"![doTERRA Product]({known_img})"
-            if re.match(r"^\s*!\[[^\]]*\]\([^)]*\)", md_text):
-                md_text = re.sub(
-                    r"^\s*!\[[^\]]*\]\([^)]*\)",
-                    known_md_img,
-                    md_text,
-                    count=1,
-                )
-            else:
-                md_text = f"{known_md_img}\n\n{md_text}"
-        else:
-            md_text = re.sub(
-                r"^!\[[^\]]*\]\((?:Тут_буде_офіційне_фото_після_завантаження_через_бот|[^)]*(?:New-Default-Image|pool=wave0|-za-en-web\.)[^)]*)\)\s*\n*",
-                "",
-                md_text,
-                count=1,
-                flags=re.MULTILINE,
-            )
+    md_text = _apply_verified_doc_image(slug, md_text)
     html_content = _render_md(md_text)
     
     # Робимо відносні посилання на картинки абсолютними (щоб працювали в React)
@@ -914,42 +897,7 @@ async def view_doc(slug: str) -> HTMLResponse:
         raise HTTPException(status_code=404, detail=f"Документ '{slug}' не знайдено")
 
     md_text = target_path.read_text(encoding="utf-8")
-    # Прибираємо плейсхолдер або биті wave0/ZA CDN зображення, і підставляємо локальне студійне фото якщо воно є
-    img_slug = slugify(slug)
-    local_product_img = IMAGES_DIR / "products" / f"{img_slug}.jpg"
-    if local_product_img.exists():
-        local_md_img = f"![doTERRA Product](/images/products/{img_slug}.jpg)"
-        if re.match(r"^\s*!\[[^\]]*\]\([^)]*\)", md_text):
-            md_text = re.sub(
-                r"^\s*!\[[^\]]*\]\([^)]*\)",
-                local_md_img,
-                md_text,
-                count=1,
-            )
-        else:
-            md_text = f"{local_md_img}\n\n{md_text}"
-    else:
-        from src.catalog_sync.service import KNOWN_PRODUCT_IMAGES, _canonical_alias
-        known_img = KNOWN_PRODUCT_IMAGES.get(img_slug) or KNOWN_PRODUCT_IMAGES.get(_canonical_alias(img_slug))
-        if known_img:
-            known_md_img = f"![doTERRA Product]({known_img})"
-            if re.match(r"^\s*!\[[^\]]*\]\([^)]*\)", md_text):
-                md_text = re.sub(
-                    r"^\s*!\[[^\]]*\]\([^)]*\)",
-                    known_md_img,
-                    md_text,
-                    count=1,
-                )
-            else:
-                md_text = f"{known_md_img}\n\n{md_text}"
-        else:
-            md_text = re.sub(
-                r"^!\[[^\]]*\]\((?:Тут_буде_офіційне_фото_після_завантаження_через_бот|[^)]*(?:New-Default-Image|pool=wave0|-za-en-web\.)[^)]*)\)\s*\n*",
-                "",
-                md_text,
-                count=1,
-                flags=re.MULTILINE,
-            )
+    md_text = _apply_verified_doc_image(slug, md_text)
     html_content = _render_md(md_text)
 
     body = (
