@@ -30,4 +30,34 @@ jobs:
         env:
           PYTHONPATH: .
         run: |
-          python -m pytest tests/ -v
+          python -m pytest tests/ -v --tb=short --junitxml=pytest-report.xml
+
+      - name: Report test failures
+        if: failure()
+        run: |
+          python - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+
+          report = "pytest-report.xml"
+          if not os.path.exists(report):
+              print("::error title=pytest::pytest-report.xml was not generated")
+              raise SystemExit(0)
+
+          tree = ET.parse(report)
+          summary_lines = ["### Pytest Failures\n"]
+          for tc in tree.findall(".//testcase"):
+              for tag in ("failure", "error"):
+                  el = tc.find(tag)
+                  if el is not None:
+                      name = f"{tc.attrib.get('classname', '')}.{tc.attrib.get('name', '')}".strip(".")
+                      msg = (el.attrib.get("message") or "").strip()
+                      body = (el.text or "").strip()
+                      detail = (msg + " | " + body).replace("\r", " ").replace("\n", " ")[:700]
+                      print(f"::error title={name}::{detail}")
+                      summary_lines.append(f"- **{name}**: `{msg[:200]}`")
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write("\n".join(summary_lines) + "\n")
+          PY
