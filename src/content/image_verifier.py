@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -66,10 +67,15 @@ def extract_image_from_markdown(md_text: str) -> tuple[str, str]:
     return "", ""
 
 
+_TRANSIENT_HTTP_CODES = frozenset({408, 425, 429, 500, 502, 503, 504})
+_RANGE_RETRY_HTTP_CODES = frozenset({403, 405, 416})
+
+
 def verify_image_url(
     url: str,
     base_dir: Path | None = None,
     timeout: float = 6.0,
+    retries: int = 0,
 ) -> tuple[bool, int, str]:
     """Перевіряє, чи фото реально завантажується і чи не повертає 404 / 403.
 
@@ -101,32 +107,43 @@ def verify_image_url(
     if not url.startswith(("http://", "https://")):
         return False, 0, f"Невідомий формат URL: {url}"
 
-    # 3. Мережевий запит (GET з Range: bytes=0-2048 для економії трафіку та високої швидкості)
-    try:
-        req = urllib.request.Request(
-            url,
-            headers={
-                "User-Agent": _UA,
-                "Range": "bytes=0-2048",
-                "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
-            },
-            method="GET",
-        )
-        with urllib.request.urlopen(req, timeout=timeout, context=_SSL_CTX) as resp:
-            status = resp.status
-            ct = resp.headers.get("Content-Type", "").lower()
-            if status in (200, 206):
-                # Перевіряємо, чи повернувся контент або зображення
-                if "html" in ct and "image" not in ct:
-                    return False, status, f"Повернуто HTML замість зображення ({ct})"
-                return True, status, f"HTTP {status} OK ({ct})"
-            return False, status, f"HTTP {status}"
-    except urllib.error.HTTPError as e:
-        return False, e.code, f"HTTP Error {e.code}"
-    except urllib.error.URLError as e:
-        return False, 0, f"Помилка мережі: {e.reason}"
-    except Exception as e:
-        return False, 0, f"Помилка: {e}"
+    # 3. Мережевий запит (GET з Range: bytes=0-2048 для економії трафіку та високої швидкості;
+    # при retries > 0 робить повторні спроби без Range або після паузи для стабільності на CDN/WAF)
+    attempts = max(1, int(retries) + 1)
+    last_result: tuple[bool, int, str] = (False, 0, "Невідома помилка")
+
+    for attempt in range(attempts):
+        headers = {
+            "User-Agent": _UA,
+            "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+        }
+        if attempt == 0:
+            headers["Range"] = "bytes=0-2048"
+
+        try:
+            req = urllib.request.Request(url, headers=headers, method="GET")
+            with urllib.request.urlopen(req, timeout=timeout, context=_SSL_CTX) as resp:
+                status = resp.status
+                ct = resp.headers.get("Content-Type", "").lower()
+                if status in (200, 206):
+                    # Перевіряємо, чи повернувся контент або зображення
+                    if "html" in ct and "image" not in ct:
+                        return False, status, f"Повернуто HTML замість зображення ({ct})"
+                    return True, status, f"HTTP {status} OK ({ct})"
+                last_result = (False, status, f"HTTP {status}")
+        except urllib.error.HTTPError as e:
+            last_result = (False, e.code, f"HTTP Error {e.code}")
+            if e.code not in _TRANSIENT_HTTP_CODES and e.code not in _RANGE_RETRY_HTTP_CODES:
+                return last_result
+        except urllib.error.URLError as e:
+            last_result = (False, 0, f"Помилка мережі: {e.reason}")
+        except Exception as e:
+            last_result = (False, 0, f"Помилка: {e}")
+
+        if attempt + 1 < attempts:
+            time.sleep(0.4 * (attempt + 1))
+
+    return last_result
 
 
 def verify_markdown_file_image(
@@ -185,8 +202,9 @@ def verify_markdown_file_image(
 
 def verify_all_content_images(
     folders: list[Path] | None = None,
-    max_workers: int = 15,
-    timeout: float = 6.0,
+    max_workers: int = 12,
+    timeout: float = 8.0,
+    retries: int = 2,
 ) -> dict[str, Any]:
     """Масово перевіряє завантаження всіх фотографій у статтях бази знань."""
     if folders is None:
@@ -227,7 +245,7 @@ def verify_all_content_images(
     url_results: dict[str, tuple[bool, int, str]] = {}
 
     def _check_one(u: str) -> tuple[str, bool, int, str]:
-        ok, code, msg = verify_image_url(u, base_dir=CONTENT_DIR, timeout=timeout)
+        ok, code, msg = verify_image_url(u, base_dir=CONTENT_DIR, timeout=timeout, retries=retries)
         return u, ok, code, msg
 
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
