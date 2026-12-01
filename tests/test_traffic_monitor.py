@@ -124,3 +124,17 @@ def test_traffic_monitor_bot_message_rate_limit_logging(capsys):
     )
     captured = capsys.readouterr().out
     assert "[AI_TRAFFIC] ⚠️ ЛІМІТ ПОВІДОМЛЕНЬ БОТА: Користувач Спамер (@spammer, ID: 333)" in captured
+
+
+def test_traffic_monitor_logs_limit_on_fresh_vm_low_monotonic_uptime(capsys):
+    """Регресія CI: на щойно запущеній VM time.monotonic() < 60с — перше попередження все одно має логуватися."""
+    monitor = AITrafficMonitor(rate_limit_minute=2)
+    with patch("src.agent.traffic_monitor.time.monotonic", return_value=15.0):
+        assert monitor.check_and_log_traffic(user_id=444, full_name="Юзер", query="1")[0] is True
+        assert monitor.check_and_log_traffic(user_id=444, full_name="Юзер", query="2")[0] is True
+        allowed, reason, _ = monitor.check_and_log_traffic(user_id=444, full_name="Юзер", query="3")
+        assert allowed is False
+        assert reason == "user_limit_minute"
+
+    captured = capsys.readouterr().out
+    assert "[AI_TRAFFIC] ⚠️ ЛІМІТ ПО ЗАПИТАХ ПІШОВ!" in captured

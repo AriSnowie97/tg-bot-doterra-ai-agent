@@ -50,7 +50,7 @@ class UserTrafficRecord:
     total_requests: int = 0
     first_seen: float = field(default_factory=time.monotonic)
     last_seen: float = field(default_factory=time.monotonic)
-    warned_at: float = 0.0
+    warned_at: float | None = None
 
 
 class AITrafficMonitor:
@@ -197,7 +197,7 @@ class AITrafficMonitor:
 
             # 2. Перевірка: чи пішов індивідуальний ліміт користувача (хвилинний)
             if not is_exempt and user_min_count >= self.rate_limit_minute:
-                if now - record.warned_at > 60:
+                if record.warned_at is None or (now - record.warned_at > 60):
                     record.warned_at = now
                     print(
                         f"[AI_TRAFFIC] ⚠️ ЛІМІТ ПО ЗАПИТАХ ПІШОВ! Користувач {user_label} "
@@ -209,7 +209,7 @@ class AITrafficMonitor:
 
             # 3. Перевірка: чи пішов індивідуальний ліміт користувача (годинний)
             if not is_exempt and user_hour_count >= self.rate_limit_hour:
-                if now - record.warned_at > 300:
+                if record.warned_at is None or (now - record.warned_at > 300):
                     record.warned_at = now
                     print(
                         f"[AI_TRAFFIC] ⚠️ ГОДИННИЙ ЛІМІТ ПО ЗАПИТАХ ПІШОВ! Користувач {user_label} "

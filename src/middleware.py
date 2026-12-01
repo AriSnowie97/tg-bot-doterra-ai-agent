@@ -52,7 +52,8 @@ class _SlidingWindow:
     def should_warn(self, user_id: int) -> bool:
         """True не частіше одного разу за вікно — щоб бот сам не спамив."""
         now = time.monotonic()
-        if now - self._warned_at.get(user_id, 0) > self.window:
+        last_warned = self._warned_at.get(user_id)
+        if last_warned is None or now - last_warned > self.window:
             self._warned_at[user_id] = now
             return True
         return False
