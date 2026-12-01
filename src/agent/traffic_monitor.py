@@ -84,6 +84,11 @@ class AITrafficMonitor:
         with self._lock:
             self._exempt_ids = set(exempt_ids)
 
+    def reset(self) -> None:
+        """Скидає накопичену історію лічильників користувачів (корисно для тестів)."""
+        with self._lock:
+            self._users.clear()
+
     def _format_user_str(self, full_name: str, username: str | None, user_id: int | str) -> str:
         """Форматує людинозрозумілий рядок ідентифікації користувача."""
         name = (full_name or "").strip()

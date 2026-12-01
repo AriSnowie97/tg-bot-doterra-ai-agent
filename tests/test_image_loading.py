@@ -274,17 +274,16 @@ def test_all_catalog_products_have_valid_images():
     is_ci = os.getenv("CI", "").lower() == "true" or os.getenv("GITHUB_ACTIONS", "").lower() == "true"
 
     if is_ci and stats["bad_images"]:
-        # В CI (Azure/GitHub Actions IP) зовнішні CDN/WAF (Cloudflare, Akamai) інколи видають 403/429/таймаут.
-        # Реальні 404/410, HTML замість фото, биті патерни та відсутні локальні файли ЗАВЖДИ валять CI!
+        # В CI (Azure/GitHub Actions IP) зовнішні CDN/WAF (Cloudflare, Akamai) інколи видають 403/429/HTML-челендж/таймаут.
+        # Реальні 404/410, биті патерни та відсутні локальні файли ЗАВЖДИ валять CI!
         hard_failures = [
             item for item in stats["bad_images"]
             if item["status_code"] in (404, 410)
             or item["url"].startswith("/images/")
-            or "HTML" in item["message"]
             or "Заборонений" in item["message"]
         ]
         transient_waf = [item for item in stats["bad_images"] if item not in hard_failures]
-        assert not hard_failures, f"Знайдено реально биті фото (404/HTML/локальні): {hard_failures}"
+        assert not hard_failures, f"Знайдено реально биті фото (404/локальні/заборонені): {hard_failures}"
         if transient_waf:
             warnings.warn(
                 f"CI зовнішній CDN/WAF обмежив {len(transient_waf)} запитів (ігнорується в CI, перевіряється локально): "
