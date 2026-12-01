@@ -53,9 +53,10 @@ jobs:
                       name = f"{tc.attrib.get('classname', '')}.{tc.attrib.get('name', '')}".strip(".")
                       msg = (el.attrib.get("message") or "").strip()
                       body = (el.text or "").strip()
-                      detail = (msg + " | " + body).replace("\r", " ").replace("\n", " ")[:700]
+                      detail = (msg + " | " + body).replace("\r", " ").replace("\n", " ")
+                      detail = "".join(ch for ch in detail if ord(ch) < 0x10000)[:400]
                       print(f"::error title={name}::{detail}")
-                      summary_lines.append(f"- **{name}**: `{msg[:200]}`")
+                      summary_lines.append(f"- **{name}**: `{''.join(ch for ch in msg if ord(ch) < 0x10000)[:200]}`")
           summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
           if summary_path:
               with open(summary_path, "a", encoding="utf-8") as fh:
