@@ -47,6 +47,9 @@ def test_normalize_product_slug():
     ("lavender-touch", "Lavender Touch", "Ролери (Touch)", "Roll-ons (Touch)"),
     ("ikise-dual-serum", "IKISE Dual Serum", "Догляд за собою", "Personal Care"),
     ("metapwr-advantage", "MetaPWR Advantage", "БАДи", "Supplements"),
+    ("plant-enzymes-plus", "Plant Enzymes Plus", "БАДи", "Supplements"),
+    ("phossil-mineral-cassis", "PHOSSIL Mineral Cassis", "БАДи", "Supplements"),
+    ("proterra-shake-vanilla", "Proterra Shake Vanilla", "БАДи", "Supplements"),
     ("natures-rx-kit", "Nature's Rx Kit", "Набори", "Kits & Collections"),
 ])
 def test_infer_category(slug, title, expected_ua, expected_en):
@@ -288,3 +291,52 @@ def test_deduplicate_dynamic_overrides_removes_static_dups_and_merges_dynamic_du
     assert "Унікальний факт з Європи" in upserted[0]["md_ua"]
     assert len(res["removed"]) == 2
     assert len(res["merged"]) == 1
+
+
+def test_parse_product_page_prefers_studio_media_and_derives_jp_info_image():
+    from src.catalog_sync.markets import parse_product_page
+
+    # 1. KR сторінка з битим /medias/ (404), app-store-badge та робочим студійним media.doterra.com
+    kr_html = """
+    <html><head>
+      <title>Proterra Shake Vanilla | dōTERRA</title>
+      <meta property="og:image" content="https://www.doterra.com/medias/625x325-35341409-proterra-shake-kr-korean-web.jpg">
+    </head><body>
+      <img src="https://media.doterra.com/jp-nfr/images/app-store-badge.jpg" />
+      <img src="https://media.doterra.com/kr/ko/images/product/proterra-shake.jpg" />
+      <p>Official Proterra Shake Vanilla protein blend for balanced daily nutrition and wellness support in Korea.</p>
+      <p>Contains balanced plant protein, vitamins, minerals, and natural vanilla flavor for healthy daily routine.</p>
+    </body></html>
+    """
+    def fake_verify_kr(url, **kw):
+        if "media.doterra.com/kr/ko/images/product/proterra-shake.jpg" in url:
+            return True, 200, "OK"
+        return False, 404, "Not Found"
+
+    with patch("src.catalog_sync.markets.fetch_html", return_value=kr_html), \
+         patch("src.content.image_verifier.verify_image_url", side_effect=fake_verify_kr):
+        meta = parse_product_page("https://www.doterra.com/KR/ko_KR/p/proterra-shake-vanilla", verify_live_images=True)
+    assert meta is not None
+    assert meta["image_url"] == "https://media.doterra.com/kr/ko/images/product/proterra-shake.jpg"
+
+    # 2. JP сторінка з битим /medias/113801-phossil-mineral-prune-2pk-800x600.jpg -> автовивід doterra-info.jp
+    jp_html = """
+    <html><head>
+      <title>PHOSSIL Mineral Prune 2-Pack | dōTERRA</title>
+      <meta property="og:image" content="https://www.doterra.com/medias/113801-phossil-mineral-prune-2pk-800x600.jpg">
+    </head><body>
+      <img src="https://media.doterra.com/jp-nfr/images/google-play-badge.jpg" />
+      <p>Official Japanese PHOSSIL Mineral Prune 2-pack plant-derived mineral supplement drink from Utah shale.</p>
+      <p>Supports daily mineral intake with delicious prune juice extract in convenient two bottle value pack.</p>
+    </body></html>
+    """
+    def fake_verify_jp(url, **kw):
+        if url == "https://www.doterra-info.jp/products_image/phossil-mineral-prune-2pk.jpg":
+            return True, 200, "OK"
+        return False, 404, "Not Found"
+
+    with patch("src.catalog_sync.markets.fetch_html", return_value=jp_html), \
+         patch("src.content.image_verifier.verify_image_url", side_effect=fake_verify_jp):
+        meta_jp = parse_product_page("https://www.doterra.com/JP/ja_JP/p/phossil-mineral-prune-2-pack", verify_live_images=True)
+    assert meta_jp is not None
+    assert meta_jp["image_url"] == "https://www.doterra-info.jp/products_image/phossil-mineral-prune-2pk.jpg"

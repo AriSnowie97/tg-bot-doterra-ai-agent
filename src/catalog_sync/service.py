@@ -27,7 +27,13 @@ from typing import Callable
 from src.content.parser import DoterraMarkdownParser, slugify
 from src.safety import redact
 
-from .markets import GLOBAL_MARKETS, MarketConfig, parse_product_page, scan_market
+from .markets import (
+    GLOBAL_MARKETS,
+    MarketConfig,
+    parse_product_page,
+    resolve_live_product_image,
+    scan_market,
+)
 from .store import (
     delete_catalog_override,
     ensure_catalog_tables,
@@ -74,7 +80,7 @@ def infer_category(slug: str, title: str, url: str = "") -> tuple[str, str]:
         return "Сезонна колекція", "Seasonal Collection"
     if any(k in text for k in ("kit", "collection", "bundle", "pack", "trio", "combo")):
         return "Набори", "Kits & Collections"
-    if any(k in text for k in ("capsule", "softgel", "supplement", "vitamin", "probiotic", "complex", "beadlet", "chewable", "gum", "protein", "greens", "omega", "vmg", "metapwr", "terrazyme", "llv", "pb-assist", "pb-restore")):
+    if any(k in text for k in ("capsule", "softgel", "supplement", "vitamin", "probiotic", "complex", "beadlet", "chewable", "gum", "protein", "greens", "omega", "vmg", "metapwr", "terrazyme", "llv", "pb-assist", "pb-restore", "enzyme", "mineral", "phossil", "shake", "proterra", "фермент", "мінерал", "шейк")):
         return "БАДи", "Supplements"
     if any(k in text for k in ("abode", "cleaner", "laundry", "dishwasher", "hand-wash", "sanitizing", "toothpaste", "mouth-rinse", "soap", "dispenser", "tray")):
         return "Товари для дому", "Home Care"
@@ -169,7 +175,8 @@ async def _build_cards_with_llm(
             f"1. Вихідна сторінка може бути японською, корейською, іспанською, португальською, німецькою, "
             f"французькою, польською чи іншою мовою. ОБОВ'ЯЗКОВО повністю переклади І ЗАГОЛОВОК (`# ...`), "
             f"І ВЕСЬ ТЕКСТ: перша картка — 100% літературною українською (без ієрогліфів, кани, хангилю, "
-            f"іспанських чи англійських речень), друга картка — 100% англійською.\n"
+            f"іспанських чи англійських речень; пиши грамотно: 'дифузор', 'коала', 'Кітті', 'doTERRA'), "
+            f"друга картка — 100% англійською.\n"
             f"2. Заголовок `# ...` має бути чистим і лаконічним (БЕЗ дописок на кшталт "
             f"`| Aceites esenciales dōTERRA`, `- dōTERRA Product Information`, `| 도테라 에센셜 오일`). "
             f"Брендову назву продукту можна залишити латиницею + українську назву в дужках, якщо доречно.\n"
@@ -253,6 +260,7 @@ _REGIONAL_ALIAS_MAP: dict[str, str] = {
     "doterra-on-guard-drops": "doterra-on-guard-protecting-throat-drops",
     "abode": "abode-refreshing-blend",
     "doterra-abode": "abode-refreshing-blend",
+    "purify-refreshing-blend": "purify",
     "orange": "wild-orange",
     "doterra-orange": "wild-orange",
     "melaleuca": "tea-tree",
@@ -340,8 +348,13 @@ KNOWN_PRODUCT_IMAGES: dict[str, str] = {
     "phossil-honey-ginger": "https://www.doterra-info.jp/products_image/phossil-mineral-honey-ginger-oil-plus.jpg",
     "phossil-honey-ginger-2pack": "https://www.doterra-info.jp/products_image/phossil-mineral-honey-ginger-oil-plus-2pk.jpg",
     "phossil-mineral-capsule": "https://media.doterra.com/jp-otg/images/product/mineral-capsule.jpg",
+    "phossil-mineral-cassis": "https://www.doterra-info.jp/products_image/phossil-mineral-cassis.jpg",
     "phossil-mineral-cassis-2-pack": "https://www.doterra-info.jp/products_image/phossil-mineral-cassis-2pack.jpg",
     "phossil-mineral-original-2pk": "https://www.doterra-info.jp/products_image/phossil-mineral-original-2pk.jpg",
+    "phossil-mineral-original-cassis": "https://www.doterra-info.jp/products_image/phossil-mineral-original-and-cassis.jpg",
+    "phossil-mineral-prune-2-pack": "https://www.doterra-info.jp/products_image/phossil-mineral-prune-2pk.jpg",
+    "plant-enzymes-plus": "https://www.doterra-info.jp/products_image/plant-enzymes-plus.jpg",
+    "proterra-shake-vanilla": "https://prd-evo-content.doterra.com/apac/korea/images/product-imagery/kits-collections-imagery/collections-imagery/proterra_shake_vanilla_35341409_650tall_kr.png",
     "pebble-diffuser": "https://www.doterra.com/medias/2x3-600x900-60213978-pebble-diffuser-us-en-web.png?context=bWFzdGVyfHJvb3R8MzMzNjcxfGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyZzFaQzlvTVRjdk16QXpPVE13TkRRd01EZzVPVEF2TW5nelh6WXdNSGc1TURCZk5qQXlNVE01TnpoZmNHVmlZbXhsWDJScFptWjFjMlZ5WDNWelgyVnVYM2RsWWk1d2JtY3w2MWQ0MTVhZDEyYjNlODZlMjg4ZTU4Nzg2MWNlMGRmMThkNTIxZjgzZDkyYjFjN2E4NzU5OGY5Y2VjMTVlMDcy",
     "pb-assist-stick": "https://www.doterra.com/medias/PB-Assist-Sticks-Product-Page-Images-preview-link-image.jpg?context=bWFzdGVyfHJvb3R8NDMyMTM1fGltYWdlL2pwZWd8YzNsekxXMWhjM1JsY2k5eWIyOTBMMmd3WXk5b1pXRXZNamszT1RFNE9UUTFOamc1T1RBdlVFSWdRWE56YVhOMEt5QlRkR2xqYTNNZ1VISnZaSFZqZENCUVlXZGxJRWx0WVdkbGMxOXdjbVYyYVdWM0lHeHBibXNnYVcxaFoyVXVhbkJufGIwODQyMTE5NjVjNWI1NWRkOTQ4ZDdhNDM5YTUwODllZWI2NmM4OWZhN2RlYzg5YjMwOTQ4YTI0NTM2MTBmYWQ",
     "pb-assist-plus": "https://www.doterra.com/medias/PB-Assist-Sticks-Product-Page-Images-preview-link-image.jpg?context=bWFzdGVyfHJvb3R8NDMyMTM1fGltYWdlL2pwZWd8YzNsekxXMWhjM1JsY2k5eWIyOTBMMmd3WXk5b1pXRXZNamszT1RFNE9UUTFOamc1T1RBdlVFSWdRWE56YVhOMEt5QlRkR2xqYTNNZ1VISnZaSFZqZENCUVlXZGxJRWx0WVdkbGMxOXdjbVYyYVdWM0lHeHBibXNnYVcxaFoyVXVhbkJufGIwODQyMTE5NjVjNWI1NWRkOTQ4ZDdhNDM5YTUwODllZWI2NmM4OWZhN2RlYzg5YjMwOTQ4YTI0NTM2MTBmYWQ",
@@ -796,7 +809,7 @@ async def run_catalog_sync(
         primary_code = "US" if "US" in info["urls"] else info["markets"][0]
         primary_url = info["urls"][primary_code]
 
-        meta = await asyncio.to_thread(parse_product_page, primary_url)
+        meta = await asyncio.to_thread(parse_product_page, primary_url, 12, True)
         if not meta:
             continue
 
@@ -805,6 +818,16 @@ async def run_catalog_sync(
         if cand_title_key and cand_title_key in known_static_titles:
             _log(f"⏭️ Пропущено дублікат за назвою: {slug} ({meta['title']})")
             continue
+
+        # Одразу підбираємо і перевіряємо (HTTP 200 OK) точне офіційне фото до генерації карток
+        sync_img = meta.get("image_url", "")
+        if any(b in sync_img.lower() for b in ("-za-en-web.", "-sg-en-web.", "-il-en-web.", "-mx-es-web.", "-br-pt-web.", "pool=wave0", "fallback_image", "prod-unavailable")):
+            sync_img = ""
+        if not sync_img:
+            sync_img = KNOWN_PRODUCT_IMAGES.get(slug) or KNOWN_PRODUCT_IMAGES.get(_canonical_alias(slug), "")
+        if not sync_img:
+            sync_img = await asyncio.to_thread(resolve_live_product_image, slug, info["urls"], meta)
+        meta = {**meta, "image_url": sync_img}
 
         cat_ua, cat_en = infer_category(slug, meta["title"], primary_url)
         md_ua, md_en = await _build_cards_with_llm(slug, meta, cat_ua, cat_en, info["markets"])
@@ -817,12 +840,6 @@ async def run_catalog_sync(
         known_compact.add(_compact_alias(slug))
         if cand_title_key:
             known_static_titles.add(cand_title_key)
-
-        sync_img = meta.get("image_url", "")
-        if any(b in sync_img.lower() for b in ("-za-en-web.", "-sg-en-web.", "-il-en-web.", "-mx-es-web.", "-br-pt-web.", "pool=wave0", "fallback_image", "prod-unavailable")):
-            sync_img = ""
-        if not sync_img:
-            sync_img = KNOWN_PRODUCT_IMAGES.get(slug) or KNOWN_PRODUCT_IMAGES.get(_canonical_alias(slug), "")
 
         item = {
             "slug": slug,
@@ -855,14 +872,16 @@ async def run_catalog_sync(
             "title": title_ua,
             "category": cat_ua,
             "markets": info["markets"],
-            "has_image": bool(meta.get("image_url")),
+            "has_image": bool(sync_img),
         })
 
     # 3.5. Доперекладаємо наявні динамічні картки з іноземних ринків (JP/KR/MX/BR/EN-only)
     if not dry_run and save_db:
         report["translated"] = await retranslate_existing_overrides(limit=15)
+        report["images_fixed"] = await asyncio.to_thread(backfill_missing_images, 15)
     else:
         report["translated"] = []
+        report["images_fixed"] = []
 
     # 3.6. Автоматична перевірка на дублікати: доповнення унікальної інфи + видалення дублів
     dedup_summary: dict = {"merged": [], "removed": []}
@@ -1022,6 +1041,74 @@ async def retranslate_existing_overrides(limit: int = 15) -> list[str]:
             print(f"[catalog_sync] 🌐 Перекладено UA+EN: {ov_slug} -> {new_title_ua} / {new_title_en}")
 
     return translated_slugs
+
+
+_BAD_SYNC_IMG_PATTERNS = (
+    "-za-en-web.",
+    "-sg-en-web.",
+    "-il-en-web.",
+    "-mx-es-web.",
+    "-br-pt-web.",
+    "pool=wave0",
+    "fallback_image",
+    "prod-unavailable",
+    "default-image",
+)
+
+
+def _embed_image_in_md(md_text: str, image_url: str) -> str:
+    """Вставляє або замінює верхній тег зображення у Markdown-картці."""
+    if not md_text or not image_url:
+        return md_text
+    tag = f"![doTERRA Product]({image_url})"
+    if re.match(r"^\s*!\[[^\]]*\]\([^)]*\)", md_text):
+        return re.sub(r"^\s*!\[[^\]]*\]\([^)]*\)", tag, md_text, count=1)
+    return f"{tag}\n\n{md_text}"
+
+
+def backfill_missing_images(limit: int = 15) -> list[str]:
+    """Знаходить і дозаповнює перевірені робочі офіційні фото для динамічних новинок без фото."""
+    from .store import get_catalog_overrides
+
+    active_ov, _ = get_catalog_overrides(force_refresh=True)
+    images_dir = PROJECT_ROOT / "src" / "content" / "images" / "products"
+    fixed_slugs: list[str] = []
+
+    for ov in active_ov:
+        if len(fixed_slugs) >= limit:
+            break
+        ov_slug = ov["slug"]
+        if not (ov.get("md_ua") or ov.get("md_en")):
+            continue
+        canon = _canonical_alias(ov_slug)
+        # Якщо вже є локальне студійне фото — Mini App підтягне його автоматично
+        if (images_dir / f"{ov_slug}.jpg").exists() or (images_dir / f"{canon}.jpg").exists():
+            continue
+
+        cur_img = (ov.get("image_url") or "").strip()
+        is_broken = not cur_img or any(b in cur_img.lower() for b in _BAD_SYNC_IMG_PATTERNS)
+        if not is_broken:
+            continue
+
+        found_img = KNOWN_PRODUCT_IMAGES.get(ov_slug) or KNOWN_PRODUCT_IMAGES.get(canon, "")
+        if not found_img:
+            src_url = (ov.get("source_url") or "").strip()
+            markets = ov.get("markets") or []
+            urls_map = {markets[0]: src_url} if (src_url and markets) else ({"US": src_url} if src_url else {})
+            if urls_map:
+                found_img = resolve_live_product_image(ov_slug, urls_map)
+
+        if found_img:
+            upsert_catalog_item({
+                **ov,
+                "image_url": found_img,
+                "md_ua": _embed_image_in_md(ov.get("md_ua") or "", found_img),
+                "md_en": _embed_image_in_md(ov.get("md_en") or "", found_img),
+            })
+            fixed_slugs.append(ov_slug)
+            print(f"[catalog_sync] 📸 Автопідібрано робоче фото: {ov_slug} -> {found_img}")
+
+    return fixed_slugs
 
 
 def _pick_primary_static_item(group: list[dict]) -> dict:
@@ -1268,12 +1355,13 @@ def format_sync_report_html(report: dict) -> str:
     restored = report.get("restored", [])
     archived = report.get("archived", [])
     translated = report.get("translated", [])
+    images_fixed = report.get("images_fixed", [])
     deduped = report.get("deduped") or {}
     dedup_removed = deduped.get("removed", []) if isinstance(deduped, dict) else []
 
     lines = ["🌿 <b>Оновлення асортименту doTERRA</b>"]
 
-    if not added and not restored and not archived and not translated and not dedup_removed:
+    if not added and not restored and not archived and not translated and not images_fixed and not dedup_removed:
         lines.append("\nУсе актуально — нових змін на ринках doTERRA поки немає ✨")
         return "\n".join(lines)
 
@@ -1309,6 +1397,9 @@ def format_sync_report_html(report: dict) -> str:
 
     if translated:
         lines.append(f"\n🌐 <b>Автоматично перекладено на укр. та англ.:</b> {len(translated)} поз.")
+
+    if images_fixed:
+        lines.append(f"\n📸 <b>Автоматично підтягнуто робочі фото:</b> {len(images_fixed)} поз.")
 
     if dedup_removed:
         lines.append(f"\n🧹 <b>Прибрано дублікатів (інформацію об'єднано):</b> {len(dedup_removed)} поз.")

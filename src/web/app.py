@@ -593,6 +593,7 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
         _CJK_RE,
         _extract_h1_title,
         _normalize_title_key,
+        infer_category,
     )
 
     articles: list[dict] = []
@@ -701,6 +702,9 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
         if lang == "ua":
             short = _fix_ua_typos(short)
         tag = (ov.get("category_en") or "Essential Oils") if lang == "en" else (ov.get("category_ua") or "Ефірні олії")
+        if tag in ("Ефірні олії", "Essential Oils"):
+            inferred_ua, inferred_en = infer_category(ov_slug, title)
+            tag = inferred_en if lang == "en" else inferred_ua
         ov_type = ov.get("change_type") if ov.get("change_type") in ("new", "holiday", "returned") else "new"
         local_img = IMAGES_DIR / "products" / f"{ov_slug}.jpg"
         local_canon_img = IMAGES_DIR / "products" / f"{canon_slug}.jpg"

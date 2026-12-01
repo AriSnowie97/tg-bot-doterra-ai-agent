@@ -199,8 +199,10 @@ def test_local_regional_product_images_are_valid_jpegs():
         "essential-oil-stacking-box", "harvest-spice", "kitty-diffuser",
         "koala-diffuser", "koala-diffuser-lavender", "myst-diffuser-and-malama",
         "petal-diffuser", "phossil-honey-ginger", "phossil-honey-ginger-2pack",
-        "phossil-mineral-capsule", "phossil-mineral-cassis-2-pack",
-        "phossil-mineral-original-2pk",
+        "phossil-mineral-capsule", "phossil-mineral-cassis",
+        "phossil-mineral-cassis-2-pack", "phossil-mineral-original-2pk",
+        "phossil-mineral-original-cassis", "phossil-mineral-prune-2-pack",
+        "plant-enzymes-plus", "proterra-shake-vanilla",
     ]
     for slug in required:
         p = img_dir / f"{slug}.jpg"

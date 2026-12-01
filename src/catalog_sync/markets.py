@@ -62,6 +62,7 @@ LISTING_PATHS: tuple[str, ...] = (
 )
 
 _OFFICIAL_HOST_RE = re.compile(r"^(?:[a-zA-Z0-9-]+\.)*doterra\.com$")
+_OFFICIAL_IMAGE_HOST_RE = re.compile(r"^(?:[a-zA-Z0-9-]+\.)*(?:doterra\.com|doterra-info\.jp)$")
 _UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
@@ -80,6 +81,29 @@ _BAD_IMAGE_SUBSTRINGS = (
     "social_media",
     "placeholder",
 )
+_NON_PRODUCT_IMAGE_HINTS = (
+    "logo",
+    "icon",
+    "banner",
+    "flag",
+    "sprite",
+    "app-store",
+    "google-play",
+    "badge",
+    "mega-menu",
+    "poster",
+    "cptg-reg",
+    "nutrition-facts",
+    "ceo-partners",
+    "cnba",
+    "thumnail",
+    "thumbnail",
+    "business-hub",
+    "wordmark",
+    "favicon",
+    "avatar",
+    "arrow",
+)
 
 
 def is_official_doterra_url(url: str) -> bool:
@@ -92,6 +116,22 @@ def is_official_doterra_url(url: str) -> bool:
             return False
         host = (parsed.hostname or "").lower()
         if not host or not _OFFICIAL_HOST_RE.match(host):
+            return False
+        return parsed.username is None and parsed.password is None and parsed.port in (None, 443)
+    except Exception:
+        return False
+
+
+def is_official_doterra_image_url(url: str) -> bool:
+    """Дозволяє офіційні фото з https://*.doterra.com та https://*.doterra-info.jp."""
+    if not url or not isinstance(url, str):
+        return False
+    try:
+        parsed = urlparse(url.strip())
+        if parsed.scheme != "https":
+            return False
+        host = (parsed.hostname or "").lower()
+        if not host or not _OFFICIAL_IMAGE_HOST_RE.match(host):
             return False
         return parsed.username is None and parsed.password is None and parsed.port in (None, 443)
     except Exception:
@@ -179,6 +219,128 @@ def scan_market(market: MarketConfig, timeout: int = 10) -> dict[str, str]:
     return found
 
 
+def _is_product_image_candidate(cand_url: str) -> bool:
+    """Фільтрує лише валідні офіційні URL зображень товарів без банерів, логотипів та битих патернів."""
+    low = cand_url.lower()
+    if not is_official_doterra_image_url(cand_url):
+        return False
+    if any(b in low for b in _BAD_IMAGE_SUBSTRINGS):
+        return False
+    if any(h in low for h in _NON_PRODUCT_IMAGE_HINTS):
+        return False
+    return True
+
+
+def _derive_regional_cdn_probes(url: str, page: str, slug: str = "") -> list[str]:
+    """Будує точні офіційні CDN-посилання (doterra-info.jp, media.doterra.com) зі слага та імен файлів на сторінці."""
+    probes: list[str] = []
+    seen: set[str] = set()
+
+    def _add(cand: str) -> None:
+        if cand and cand not in seen and _is_product_image_candidate(cand):
+            seen.add(cand)
+            probes.append(cand)
+
+    path_upper = urlparse(url).path.upper()
+    norm_slug = slug or normalize_product_slug(urlparse(url).path.rstrip("/").split("/")[-1])
+
+    # Витягуємо чисті імена товару з битих /medias/<sku>-<name>-800x600.jpg (часто 1-в-1 збігаються з doterra-info.jp)
+    media_stems: list[str] = []
+    for m in re.finditer(r'/medias/([a-zA-Z0-9_-]+)\.(?:jpg|jpeg|png|webp)', page, re.I):
+        raw_stem = m.group(1).lower()
+        if any(h in raw_stem for h in _NON_PRODUCT_IMAGE_HINTS) or raw_stem.isdigit():
+            continue
+        if re.match(r"^(?:dec|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov)-20\d\d", raw_stem):
+            continue
+        cleaned = re.sub(r"^(?:\d+x\d+-|\d+-\d+x\d+-|\d+-)+", "", raw_stem)
+        cleaned = re.sub(r"-(?:\d+x\d+|jp-japanese-web|kr-korean-web|us-en-web|web)$", "", cleaned)
+        cleaned = cleaned.strip("-")
+        if cleaned and len(cleaned) >= 4 and cleaned not in media_stems:
+            media_stems.append(cleaned)
+
+    slug_variants: list[str] = []
+    for base in [norm_slug, *media_stems]:
+        if not base:
+            continue
+        for v in (
+            base,
+            base.replace("-2-pack", "-2pk"),
+            base.replace("-2-pack", "-2pack"),
+            base.replace("-2pk", "-2pack"),
+            base.replace("-original-cassis", "-original-and-cassis"),
+        ):
+            if v and v not in slug_variants:
+                slug_variants.append(v)
+
+    if "/JP/" in path_upper or "phossil" in norm_slug:
+        for v in slug_variants:
+            _add(f"https://www.doterra-info.jp/products_image/{v}.jpg")
+        for v in slug_variants[:4]:
+            _add(f"https://media.doterra.com/jp-otg/images/product/{v}.jpg")
+            _add(f"https://media.doterra.com/jp-otg/images/product/{v}.png")
+
+    if "/KR/" in path_upper:
+        for v in slug_variants[:3]:
+            _add(f"https://media.doterra.com/kr/ko/images/product/{v}.jpg")
+            _add(f"https://media.doterra.com/kr/ko/images/product/{v}.png")
+    elif "/MX/" in path_upper:
+        for v in slug_variants[:3]:
+            _add(f"https://media.doterra.com/mx/images/product/{v}.jpg")
+    elif "/ZA/" in path_upper:
+        for v in slug_variants[:3]:
+            _add(f"https://media.doterra.com/za/images/product/{v}.jpg")
+    elif "/BR/" in path_upper:
+        for v in slug_variants[:3]:
+            _add(f"https://media.doterra.com/br-otg/images/product/{v}.jpg")
+    elif "/SG/" in path_upper:
+        for v in slug_variants[:3]:
+            _add(f"https://media.doterra.com/sg-otg/images/products/{v}.jpg")
+
+    return probes
+
+
+def _extract_page_image_candidates(page: str, base_url: str) -> list[str]:
+    """Збирає всі офіційні фото продукту зі сторінки doterra.com у порядку пріоритету якості."""
+    tier1_studio: list[str] = []     # media.doterra.com/.../product(s)/... та prd-evo-content
+    tier2_og: list[str] = []         # og:image / twitter:image
+    tier3_other: list[str] = []      # інші офіційні /medias/ або media.doterra.com
+    seen: set[str] = set()
+
+    def _add(bucket: list[str], raw_u: str) -> None:
+        cand = urljoin(base_url, raw_u.strip()).replace("&amp;", "&")
+        if cand in seen or not _is_product_image_candidate(cand):
+            return
+        seen.add(cand)
+        bucket.append(cand)
+
+    # 1. Прямі студійні фото на media.doterra.com (KR, JP, MX, BR, ZA, SG) та prd-evo-content.doterra.com
+    for m in re.finditer(
+        r'https://(?:media\.doterra\.com/[^\s"\'<>\\)]+/images/products?/[^\s"\'<>\\)]+|prd-evo-content\.doterra\.com/[^\s"\'<>\\)]+)\.(?:jpg|jpeg|png|webp)(?:\?[^\s"\'<>\\)]*)?',
+        page,
+        re.I,
+    ):
+        _add(tier1_studio, m.group(0))
+
+    # 2. og:image та twitter:image
+    for pat in (
+        r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+        r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
+    ):
+        for im in re.finditer(pat, page, re.I):
+            _add(tier2_og, im.group(1))
+
+    # 3. Інші src / data-src на офіційних CDN doTERRA
+    for im in re.finditer(
+        r'(?:src|data-src)=["\']([^"\']+(?:/medias/|media\.doterra\.com|prd-evo-content\.doterra\.com)[^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']',
+        page,
+        re.I,
+    ):
+        _add(tier3_other, im.group(1))
+
+    return tier1_studio + tier2_og + tier3_other
+
+
 def parse_product_page(url: str, timeout: int = 12, verify_live_images: bool = False) -> dict | None:
     """Витягує метадані продукту з офіційної сторінки doterra.com."""
     page = fetch_html(url, timeout=timeout)
@@ -207,45 +369,29 @@ def parse_product_page(url: str, timeout: int = 12, verify_live_images: bool = F
             desc = html_lib.unescape(dm.group(1).strip())
             break
 
-    # Суворий og:image + фолбек по валідним офіційним фото продукту (відсікаємо fallback-банери та битий pool=wave0)
-    def _is_good_image(cand_url: str) -> bool:
-        low = cand_url.lower()
-        if not (is_official_doterra_url(cand_url) and not any(b in low for b in _BAD_IMAGE_SUBSTRINGS)):
-            return False
-        # Перевіряємо живе завантаження фото за потреби (відсікаємо 404 / 403)
-        if verify_live_images:
-            try:
-                from src.content.image_verifier import verify_image_url
-                ok, _, _ = verify_image_url(cand_url, timeout=3.5)
-                return ok
-            except Exception:
-                return True
-        return True
-
+    # Збираємо кандидатів на офіційне фото продукту (пріоритет: студійні media.doterra.com / prd-evo-content -> og:image -> інші)
+    page_candidates = _extract_page_image_candidates(page, url)
     image_url = ""
-    for pat in (
-        r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
-        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
-    ):
-        im = re.search(pat, page, re.I)
-        if im:
-            cand = urljoin(url, im.group(1).strip()).replace("&amp;", "&")
-            if _is_good_image(cand):
-                image_url = cand
-                break
 
-    if not image_url:
-        # Шукаємо робоче фото продукту на офіційних CDN doTERRA (без pool=wave0 та банерів)
-        for im in re.finditer(
-            r'(?:src|data-src)=["\']([^"\']+(?:/medias/|prd-evo-content\.doterra\.com)[^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']',
-            page,
-            re.I,
-        ):
-            cand = urljoin(url, im.group(1).strip()).replace("&amp;", "&")
-            low = cand.lower()
-            if _is_good_image(cand) and not any(skip in low for skip in ("logo", "icon", "banner", "flag", "sprite")):
-                image_url = cand
-                break
+    if not verify_live_images:
+        image_url = page_candidates[0] if page_candidates else ""
+    else:
+        from src.content.image_verifier import verify_image_url
+
+        # Додаємо офіційні регіональні CDN-проби (doterra-info.jp / media.doterra.com) після знайдених на сторінці
+        all_candidates = list(page_candidates)
+        for probe in _derive_regional_cdn_probes(url, page):
+            if probe not in all_candidates:
+                all_candidates.append(probe)
+
+        for cand in all_candidates[:12]:
+            try:
+                ok, _, _ = verify_image_url(cand, timeout=4.5, retries=1)
+                if ok:
+                    image_url = cand
+                    break
+            except Exception:
+                continue
 
     # Витягуємо очищений фрагмент основного тексту сторінки (для збагачення картки)
     body_text = re.sub(r"<(script|style|noscript|svg)[^>]*>[\s\S]*?</\1>", " ", page, flags=re.I)
@@ -259,3 +405,47 @@ def parse_product_page(url: str, timeout: int = 12, verify_live_images: bool = F
         "source_url": url,
         "excerpt": body_text[:3000],
     }
+
+
+def resolve_live_product_image(
+    slug: str,
+    urls_by_market: dict[str, str],
+    primary_meta: dict | None = None,
+) -> str:
+    """Знаходить і підтверджує (HTTP 200 OK, image/*) точне офіційне фото продукту з будь-якого його ринку."""
+    from src.content.image_verifier import verify_image_url
+
+    # 1. Якщо основна сторінка вже знайшла фото — перевіряємо його завантаження
+    if primary_meta and primary_meta.get("image_url"):
+        cand = primary_meta["image_url"]
+        if _is_product_image_candidate(cand):
+            ok, _, _ = verify_image_url(cand, timeout=4.5, retries=1)
+            if ok:
+                return cand
+
+    # 2. Перевіряємо інші ринки, де знайдено цей товар (пріоритет ринкам із найстабільнішим CDN)
+    preferred_order = ("US", "EU", "UK", "AU", "CA", "NZ", "KR", "JP", "ZA", "MX", "BR", "SG", "IL")
+    primary_url = (primary_meta or {}).get("source_url", "")
+    ordered_codes = [c for c in preferred_order if c in urls_by_market] + [
+        c for c in urls_by_market if c not in preferred_order
+    ]
+
+    for code in ordered_codes[:4]:
+        m_url = urls_by_market.get(code, "")
+        if not m_url or m_url == primary_url:
+            continue
+        m_meta = parse_product_page(m_url, timeout=10, verify_live_images=True)
+        if m_meta and m_meta.get("image_url"):
+            return m_meta["image_url"]
+
+    # 3. Останній офіційний резерв: прямі CDN-конвенції doterra-info.jp / media.doterra.com для слага
+    for code in ordered_codes[:3]:
+        m_url = urls_by_market.get(code, "")
+        if not m_url:
+            continue
+        for probe in _derive_regional_cdn_probes(m_url, "", slug=slug)[:6]:
+            ok, _, _ = verify_image_url(probe, timeout=4.0, retries=1)
+            if ok:
+                return probe
+
+    return ""
