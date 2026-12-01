@@ -178,6 +178,16 @@ def test_collect_articles_exact_local_images_and_no_wrong_category_fallbacks():
         assert by_slug["brand-new-unknown-product-xyz"]["image"] == ""
 
 
+def test_fix_ua_typos_in_product_titles():
+    from src.web.app import _fix_ua_typos
+
+    assert _fix_ua_typos("Дифузор Коаля з олією Лаванди") == "Дифузор Коала з олією Лаванди"
+    assert _fix_ua_typos("Дифузер Myst та олія Mälama") == "Дифузор Myst та олія Mālama"
+    assert _fix_ua_typos("Настінний дифузер та набір дифузера") == "Настінний дифузор та набір дифузора"
+    assert _fix_ua_typos("Дифузор Китті (Kitty Diffuser)") == "Дифузор Кітті (Kitty Diffuser)"
+    assert _fix_ua_typos("Дотера Протера Шейк (Protera Shake Vanilla)") == "doTERRA Протерра Шейк (Proterra Shake Vanilla)"
+
+
 def test_local_regional_product_images_are_valid_jpegs():
     project_root = Path(__file__).resolve().parent.parent
     img_dir = project_root / "src" / "content" / "images" / "products"

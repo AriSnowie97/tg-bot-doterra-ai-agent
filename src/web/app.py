@@ -674,6 +674,8 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
         md_for_lang = (ov.get("md_en") or "") if lang == "en" else (ov.get("md_ua") or "")
         h1_title = _extract_h1_title(md_for_lang, raw_title)
         title = h1_title if (_CJK_RE.search(raw_title) or "|" in raw_title) and not _CJK_RE.search(h1_title) else _clean_product_title(raw_title)
+        if lang == "ua":
+            title = _fix_ua_typos(title)
         ov_tk = _normalize_title_key(title)
         ov_tk_en = _normalize_title_key(ov.get("title_en") or "")
         canon_slug = _canonical_alias(ov_slug)
@@ -696,6 +698,8 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
         if ov_tk and len(ov_tk) >= 5:
             seen_titles.add(ov_tk)
         short = (ov.get("short_en") or ov.get("short_ua") or "") if lang == "en" else (ov.get("short_ua") or ov.get("short_en") or "")
+        if lang == "ua":
+            short = _fix_ua_typos(short)
         tag = (ov.get("category_en") or "Essential Oils") if lang == "en" else (ov.get("category_ua") or "Ефірні олії")
         ov_type = ov.get("change_type") if ov.get("change_type") in ("new", "holiday", "returned") else "new"
         local_img = IMAGES_DIR / "products" / f"{ov_slug}.jpg"
@@ -766,6 +770,31 @@ async def api_get_whats_new(lang: str, request: Request):
         key=lambda a: (order_rank.get(a.get("update_type", ""), 3), a.get("title", "").lower()),
     )
     return static_updates + db_updates
+
+_UA_TYPO_REPLACEMENTS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\bКоаля\b"), "Коала"),
+    (re.compile(r"\bкоаля\b"), "коала"),
+    (re.compile(r"\bКоалю\b"), "Коалу"),
+    (re.compile(r"\bкоалю\b"), "коалу"),
+    (re.compile(r"\bДифузер(а|у|ом|і|ів|ам|ами|ах|и)?\b"), r"Дифузор\1"),
+    (re.compile(r"\bдифузер(а|у|ом|і|ів|ам|ами|ах|и)?\b"), r"дифузор\1"),
+    (re.compile(r"\bКитті\b"), "Кітті"),
+    (re.compile(r"\bкитті\b"), "кітті"),
+    (re.compile(r"\bПротера\b"), "Протерра"),
+    (re.compile(r"\bProtera\b"), "Proterra"),
+    (re.compile(r"\bДотера\b"), "doTERRA"),
+    (re.compile(r"\bMälama\b"), "Mālama"),
+)
+
+
+def _fix_ua_typos(text: str) -> str:
+    """Виправляє типові помилки автоперекладу українською (Коаля -> Коала, Дифузер -> Дифузор, Китті -> Кітті тощо)."""
+    if not text:
+        return text
+    for pattern, repl in _UA_TYPO_REPLACEMENTS:
+        text = pattern.sub(repl, text)
+    return text
+
 
 _BROKEN_DOC_IMG_RE = re.compile(
     r"^!\[[^\]]*\]\((?:Тут_буде_офіційне_фото_після_завантаження_через_бот|"
@@ -841,6 +870,8 @@ async def api_get_doc(slug: str, lang: str, request: Request):
             raise HTTPException(status_code=404, detail=f"Документ '{slug}' не знайдено")
 
         md_text = target_path.read_text(encoding="utf-8")
+    if lang == "ua":
+        md_text = _fix_ua_typos(md_text)
     md_text = _apply_verified_doc_image(slug, md_text)
     html_content = _render_md(md_text)
     
@@ -850,11 +881,12 @@ async def api_get_doc(slug: str, lang: str, request: Request):
         base_url = base_url.replace("http://", "https://")
     html_content = html_content.replace('src="/images/', f'src="{base_url}/images/')
     
-    # Витягнемо заголовок з першого рядка якщо це H1, або просто використаємо slug
+    # Витягнемо заголовок з першого H1 (після тегу картинки), або використаємо slug
     title = slug
-    lines = md_text.splitlines()
-    if lines and lines[0].startswith("# "):
-        title = lines[0][2:].strip()
+    for line in md_text.splitlines()[:10]:
+        if line.startswith("# "):
+            title = line[2:].strip()
+            break
     title = re.sub(r"\s*\((?:чанк|chunk)\s*\d+\)", "", title, flags=re.IGNORECASE).strip()
 
     return {"title": title, "content": html_content, "slug": slug}
@@ -896,7 +928,7 @@ async def view_doc(slug: str) -> HTMLResponse:
     if not target_path:
         raise HTTPException(status_code=404, detail=f"Документ '{slug}' не знайдено")
 
-    md_text = target_path.read_text(encoding="utf-8")
+    md_text = _fix_ua_typos(target_path.read_text(encoding="utf-8"))
     md_text = _apply_verified_doc_image(slug, md_text)
     html_content = _render_md(md_text)
 
