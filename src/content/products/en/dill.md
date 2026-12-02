@@ -6,7 +6,6 @@
 
 **Type:** Essential Oil (Single, limited edition)
 
-
 ---
 
 ## Short Description
@@ -44,7 +43,6 @@
 Books in the knowledge base:
 ▫️ "Symphony of the Cells": Dill is one of three alternatives for Lemongrass (with Helichrysum and Black Pepper) in the cardiovascular, neurological, lymphatic, infectious, osteo, inflammatory and other protocols; in the substitution table Fennel ↔ Dill / Spearmint / DigestZen, and for Dill — Bergamot / Lemon / Wild Orange
 ▫️ The urinary system reference card lists Dill among its oils
-Note: because it is limited edition, check current availability before saying where to buy it.
 
 ## From Literature & Reference Guides
 

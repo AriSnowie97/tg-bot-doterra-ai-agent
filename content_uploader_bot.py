@@ -37,6 +37,7 @@ from aiogram.filters import CommandStart, Command
 from dotenv import load_dotenv
 
 from src.safety import redact, safe_error
+from src.content.sanitizer import strip_commercial_and_sku_info
 
 # ──────────────────────────────────────────────────
 # Шляхи
@@ -126,7 +127,8 @@ def format_md(text: str) -> str:
     if all_tags:
         text = text.rstrip() + "\n\n" + " ".join(all_tags) + "\n"
 
-    return text
+    # Прибираємо артикули, SKU, ціни та комерційні умови — бот не продає продукцію
+    return strip_commercial_and_sku_info(text)
 
 
 OFFICIAL_DOMAIN = "doterra.com"

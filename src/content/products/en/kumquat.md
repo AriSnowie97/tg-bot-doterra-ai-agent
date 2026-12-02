@@ -6,7 +6,6 @@
 
 **Type:** Essential Oil (Single, 5 ml)
 
-
 ---
 
 ## Short Description
@@ -44,7 +43,6 @@
 ## Additional Information
 Books in the knowledge base:
 ▫️ "Modern Essentials": Kumquat is among the oils featured primarily in emotional aromatics
-Note: the description comes from the doTERRA page for the Russian market (5 ml bottle, limit of 2 per order) — check availability in your region.
 
 ## From Literature & Reference Guides
 

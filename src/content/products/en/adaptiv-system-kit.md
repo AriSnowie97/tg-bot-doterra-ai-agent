@@ -6,7 +6,6 @@
 
 **Type:** Stress management kit
 
-
 ---
 
 ## Short Description
@@ -36,8 +35,6 @@
 🔹 Each of the three system products is also available separately
 
 ## Interesting Facts
-
-👑 Purchasing the system as a kit is more cost-effective than buying each product separately
 
 ## Cautions
 

@@ -6,14 +6,12 @@
 
 **Type:** Facial Care Kit (Customizable)
 
-
 ---
 
 ## Short Description
 
 👑 Basic kit with the option for personal selection of additional products
 👑 Allows you to choose the exact products your skin needs
-👑 Cost-effective alternative to the full Essential Skin Care Kit
 
 ## Composition and Key Ingredients
 
@@ -35,8 +33,6 @@
 🔹 Essential Skin Care Kit — full version of the kit without customization options
 
 ## Fun Facts
-
-👑 Available only for doTERRA Rewards Program (LRP) members or as a one-time purchase
 
 ## Cautions
 

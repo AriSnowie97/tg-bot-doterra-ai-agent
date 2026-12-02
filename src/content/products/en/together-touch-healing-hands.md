@@ -12,7 +12,7 @@
 ## Short Description
 
 👑 Limited-edition blend supporting the doTERRA Healing Hands Foundation
-👑 $20 from every purchase goes to support communities worldwide
+👑 Charitable brand initiative dedicated to supporting communities worldwide
 👑 Embodies a balance of energizing and calming aromas
 
 ## Composition and Key Ingredients
@@ -23,7 +23,7 @@
 ## Indications
 
 🔹 Personal scent that inspires and calms simultaneously
-🔹 Support for a charitable initiative with purchase
+🔹 Supports the Healing Hands charitable initiative
 
 ## Directions for Use
 
@@ -37,7 +37,7 @@
 
 ## Interesting Facts
 
-👑 $20 from each purchase is directed to support the doTERRA Healing Hands Foundation — education, healthcare, and crisis relief
+👑 Charitable blend created to support doTERRA Healing Hands Foundation projects — education, healthcare, and crisis relief
 👑 Limited seasonal blend — "limited offer, unlimited impact"
 
 ## Cautions

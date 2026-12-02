@@ -168,3 +168,62 @@ class TestContentLinks:
         assert extract_product_links("Олія кедра допомагає розслабитись")[0] == ("Кедр", "cedarwood")
         assert extract_product_links("Аромат ладану заспокоює думки")[0] == ("Ладан", "frankincense")
         assert extract_product_links("Кілька крапель лимона у воду")[0] == ("Лимон", "lemon")
+
+    def test_no_sku_or_commercial_info_in_any_markdown_article(self):
+        """Жодна стаття бази знань (UA та EN) не повинна містити артикулів, SKU, цін чи комерційних умов продажу."""
+        from src.content.sanitizer import sanitize_markdown_folders
+
+        res = sanitize_markdown_folders(dry_run=True)
+        assert res["checked"] >= 620
+        assert not res["remaining_leaks"], f"Знайдено артикули/SKU/комерцію у статтях: {res['remaining_leaks']}"
+
+    def test_sanitizer_strips_sku_and_commercial_lines_preserving_images_and_content(self):
+        """Санітизатор вирізає артикули/SKU/ціни, але зберігає URL зображень, PubMed та освітній текст."""
+        from src.content.sanitizer import strip_commercial_and_sku_info
+
+        sample = (
+            "![doTERRA Product](https://www.doterra.com/medias/2x3-60213978-pebble-diffuser.png)\n\n"
+            "# Gingerbread Cookie\n\n"
+            "**Тип:** Лімітована суміш (15 мл, артикул 66000309, Holiday 2026)\n"
+            "**Артикул doTERRA:** 31100001\n"
+            "**doTERRA SKU:** 60232571\n"
+            "👑 Лімітована новинка (флакон **15 мл**, арт. `66000309`) з імбиром.\n"
+            "👑 Доступний лише для учасників програми doTERRA Rewards (LRP)\n"
+            "👑 Cost-effective diluted blend for home aromatherapy.\n"
+            "- Для підбору протоколу чи замовлення зверніться до Наталії Котелянської.\n"
+            "* Дослідження: PMID: 30371900 — заспокійлива дія.\n"
+        )
+        cleaned = strip_commercial_and_sku_info(sample)
+
+        # URL зображення з номером у файлі збережено
+        assert "60213978-pebble-diffuser.png" in cleaned
+        # Артикули та SKU видалено
+        assert "66000309" not in cleaned
+        assert "31100001" not in cleaned
+        assert "60232571" not in cleaned
+        assert "артикул" not in cleaned.lower()
+        assert "sku" not in cleaned.lower()
+        assert "LRP" not in cleaned
+        assert "чи замовлення" not in cleaned
+        # Освітній текст, Cost-effective та PubMed збережено
+        assert "**Тип:** Лімітована суміш (15 мл, Holiday 2026)" in cleaned
+        assert "флакон **15 мл**) з імбиром." in cleaned
+        assert "Cost-effective diluted blend" in cleaned
+        assert "PMID: 30371900" in cleaned
+        assert "Для підбору протоколу зверніться до Наталії Котелянської." in cleaned
+
+    def test_parser_strips_sku_and_commercial_lines_from_rag_chunks(self):
+        """Парсер RAG автоматично вирізає артикули та SKU перед створенням чанків."""
+        parser = DoterraMarkdownParser()
+        sample_md = (
+            "# Ладан\n\n"
+            "**Артикул doTERRA:** 31100001\n\n"
+            "## Короткий опис\n\n"
+            "👑 Цінна смоляна олія (15 мл, SKU 31100001) для спокою та балансу.\n"
+        )
+        chunks = parser.parse_text(sample_md, product_slug="frankincense")
+        assert chunks
+        for c in chunks:
+            assert "31100001" not in c.content
+            assert "Артикул" not in c.content
+            assert "SKU" not in c.content

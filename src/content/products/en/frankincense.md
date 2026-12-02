@@ -6,7 +6,6 @@
 
 **Type:** Single Essential Oil
 
-
 ---
 
 ## Short Description
@@ -60,8 +59,6 @@
 > ⚠️ Possible skin sensitivity. Keep out of reach of children. If you are pregnant, nursing, or under a doctor’s care, consult your physician. Avoid contact with eyes, inner ears, and sensitive areas. Perform a patch test before first use.
 
 ## Additional Information
-
-**doTERRA SKU:** 31100001
 
 ### Book Reference Articles
 * Essential Oils Safety Reference: Pregnancy, Children, Contraindications — resin safety guidelines, cellular vitality, and cautions

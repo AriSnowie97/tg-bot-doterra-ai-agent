@@ -28,6 +28,7 @@ import nh3
 from src.web.auth import require_service_token, require_telegram_user
 from src.agent import generate_response
 from src.content.parser import slugify
+from src.content.sanitizer import strip_commercial_and_sku_info
 from src.catalog_sync import get_catalog_overrides, get_override_doc
 from src.safety import redact
 from src.security_log import log_security_event
@@ -698,7 +699,9 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
         seen_compact.add(comp)
         if ov_tk and len(ov_tk) >= 5:
             seen_titles.add(ov_tk)
-        short = (ov.get("short_en") or ov.get("short_ua") or "") if lang == "en" else (ov.get("short_ua") or ov.get("short_en") or "")
+        short = strip_commercial_and_sku_info(
+            (ov.get("short_en") or ov.get("short_ua") or "") if lang == "en" else (ov.get("short_ua") or ov.get("short_en") or "")
+        )
         if lang == "ua":
             short = _fix_ua_typos(short)
         tag = (ov.get("category_en") or "Essential Oils") if lang == "en" else (ov.get("category_ua") or "Ефірні олії")
@@ -874,6 +877,7 @@ async def api_get_doc(slug: str, lang: str, request: Request):
             raise HTTPException(status_code=404, detail=f"Документ '{slug}' не знайдено")
 
         md_text = target_path.read_text(encoding="utf-8")
+    md_text = strip_commercial_and_sku_info(md_text)
     if lang == "ua":
         md_text = _fix_ua_typos(md_text)
     md_text = _apply_verified_doc_image(slug, md_text)
@@ -932,7 +936,7 @@ async def view_doc(slug: str) -> HTMLResponse:
     if not target_path:
         raise HTTPException(status_code=404, detail=f"Документ '{slug}' не знайдено")
 
-    md_text = _fix_ua_typos(target_path.read_text(encoding="utf-8"))
+    md_text = _fix_ua_typos(strip_commercial_and_sku_info(target_path.read_text(encoding="utf-8")))
     md_text = _apply_verified_doc_image(slug, md_text)
     html_content = _render_md(md_text)
 

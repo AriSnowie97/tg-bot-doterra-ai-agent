@@ -11,6 +11,7 @@ from src.content.image_verifier import (
     verify_all_content_images,
     verify_image_url,
 )
+from src.content.sanitizer import strip_commercial_and_sku_info
 
 
 prompt = """
@@ -18,7 +19,7 @@ prompt = """
 - Твоє завдання перекласти наданий текст із FILE на англійську мову.
 - Формат тексту має бути збережений.
 - Не пиши зайвого, а лише переклад.
-- Видалення тексту заборонено.
+- Видалення змістовного тексту заборонено, але НЕ включай жодних артикулів, SKU, кодів товарів, цін, балів PV/LRP чи комерційних умов купівлі/продажу (бот не продає продукцію).
 
 FILE
 {text}"""
@@ -35,7 +36,7 @@ async def translate_file(target_file: Path, is_retranslate: bool = False) -> boo
         f_trans = f.parent / "en" / f.name
 
         if not f_trans.exists() or is_retranslate:
-            text = f.read_text(encoding="utf-8")
+            text = strip_commercial_and_sku_info(f.read_text(encoding="utf-8"))
             orig_tag, orig_url = extract_image_from_markdown(text)
 
             # Перевіряємо доступність оригінального фото
@@ -52,6 +53,7 @@ async def translate_file(target_file: Path, is_retranslate: bool = False) -> boo
             text_trans = (response.text or "").strip()
 
             if text_trans:
+                text_trans = strip_commercial_and_sku_info(text_trans)
                 # Гарантуємо збереження оригінального валідного тегу зображення
                 # (запобігає пошкодженню URL / токенів моделями LLM)
                 if orig_tag:

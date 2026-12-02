@@ -6,7 +6,6 @@
 
 **Type:** Capsules
 
-
 ---
 
 ## Short Description
@@ -36,7 +35,6 @@
 ## Compatibility with Other doTERRA Products
 
 🔹 Part of the MetaPWR® system along with MetaPWR Metabolic Blend and MetaPWR Advantage
-🔹 Best value when purchased in the MetaPWR® System Kit
 
 ## Interesting Facts
 

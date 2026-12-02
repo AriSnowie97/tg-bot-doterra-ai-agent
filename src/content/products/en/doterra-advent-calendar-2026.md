@@ -26,7 +26,7 @@
 ## Directions for Use
 
 - Open one numbered compartment each day to explore new seasonal oils and self-care rituals.
-- Limited-edition holiday offering available while supplies last.
+- Limited-edition holiday offering.
 
 ## Precautions
 

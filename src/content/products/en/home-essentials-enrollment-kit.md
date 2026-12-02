@@ -6,14 +6,12 @@
 
 **Type:** Starter kit for new customers
 
-
 ---
 
 ## Description
 
 👑 doTERRA's most popular starter kit — the foundation for getting started with essential oils
 👑 Contains 10 essential oils and blends plus a Petal Diffuser
-👑 Includes free wholesale membership (Wellness Advocate) upon enrollment
 👑 doTERRA's most popular starter kit — the foundation for getting to know essential oils
 
 ## Contents & Key Ingredients
@@ -26,11 +24,9 @@
 ## Indications
 
 🔹 First introduction: the kit contains the most widely used oils for basic household needs
-🔹 Savings: the kit is less expensive than purchasing each product individually
 🔹 Versatility: covers respiratory, digestive, immune support, and household applications
 🔹 Foundation for further learning: recommended kit for new doTERRA customers and partners
 🔹 First introduction: the kit contains the most commonly used oils for basic household needs
-🔹 Savings: the kit is more cost-effective than buying each product separately
 
 ## Directions for Use
 
@@ -50,9 +46,7 @@
 ## Interesting Facts
 
 👑 The kit is traditionally considered the most popular starter kit among new doTERRA customers
-👑 Enrollment with the kit usually includes a one-time fee for wholesale membership, which can be waived under certain order conditions
 👑 Kit contents may vary slightly depending on the region and current promotions
-👑 Enrollment with a kit usually includes a wholesale membership fee, which can be waived under certain ordering conditions
 👑 The contents of the kit may vary slightly depending on the region and current promotions
 
 ## Cautions

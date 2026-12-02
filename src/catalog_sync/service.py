@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Callable
 
 from src.content.parser import DoterraMarkdownParser, slugify
+from src.content.sanitizer import strip_commercial_and_sku_info
 from src.safety import redact
 
 from .markets import (
@@ -194,7 +195,10 @@ async def _build_cards_with_llm(
             f"   **Type:** ... (markets: {markets_str})\n"
             f"   ---\n"
             f"   ## Short Description / ## Ingredients & Features / ## Directions for Use / ## Precautions\n"
-            f"7. Не додавай теги зображень `![...]` — вони підставляються автоматично.\n\n"
+            f"7. Не додавай теги зображень `![...]` — вони підставляються автоматично.\n"
+            f"8. КАТЕГОРИЧНО ЗАБОРОНЕНО вказувати артикули, SKU, коди товарів (напр. 60232571), ціни, PV, "
+            f"LRP, оптове членство, знижки чи заклики до купівлі/замовлення — бот і Mini App НЕ продають "
+            f"продукцію бренду doTERRA, статті мають виключно інформаційно-освітній характер.\n\n"
             f"ОФІЦІЙНІ ДАНІ ({source_url}):\n"
             f"Title: {title}\n"
             f"Description: {desc}\n"
@@ -210,11 +214,14 @@ async def _build_cards_with_llm(
             ua_part = re.sub(r"^!\[[^\]]*\]\([^)]*\)\s*", "", ua_part.strip())
             en_part = re.sub(r"^!\[[^\]]*\]\([^)]*\)\s*", "", en_part.strip())
             if len(ua_part) > 120 and len(en_part) > 120:
-                return f"{img_prefix}{ua_part}\n", f"{img_prefix}{en_part}\n"
+                ua_clean = strip_commercial_and_sku_info(ua_part)
+                en_clean = strip_commercial_and_sku_info(en_part)
+                return f"{img_prefix}{ua_clean}\n", f"{img_prefix}{en_clean}\n"
     except Exception as e:
         print(f"[catalog_sync] LLM card build fallback for {slug}: {redact(e)}")
 
-    return _build_template_card(slug, title, desc, image_url, category_ua, category_en, markets, source_url)
+    t_ua, t_en = _build_template_card(slug, title, desc, image_url, category_ua, category_en, markets, source_url)
+    return strip_commercial_and_sku_info(t_ua), strip_commercial_and_sku_info(t_en)
 
 
 _ALIAS_SUFFIX_RE = re.compile(

@@ -320,7 +320,11 @@ class DoterraMarkdownParser:
         """
         Розпарсити текст у форматі doTERRA MD-шаблону.
         Автоматично обирає режим: heading або separator.
+        Очищує артикули, SKU та комерційні умови перед розбиттям на RAG-чанки.
         """
+        from src.content.sanitizer import strip_commercial_and_sku_info
+
+        text = strip_commercial_and_sku_info(text)
         lines = text.splitlines()
         has_headings = any(is_heading(l)[0] == 2 for l in lines)
 

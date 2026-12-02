@@ -4,7 +4,7 @@
 
 **Category:** Seasonal Collection
 
-**Type:** Limited-Time Essential Oil Spice Blend (15 mL, SKU 66000309, Holiday 2026)
+**Type:** Limited-Time Essential Oil Spice Blend (15 mL, Holiday 2026)
 
 ---
 
@@ -46,7 +46,7 @@
 
 ## Fun Facts
 
-👑 Limited-edition Holiday 2026 release (**15 mL**, SKU `66000309`) featuring Fractionated Coconut Oil, Ginger, Cardamom, Cassia, Clove, Cinnamon Bark, and Nutmeg
+👑 Limited-edition Holiday 2026 release (**15 mL**) featuring Fractionated Coconut Oil, Ginger, Cardamom, Cassia, Clove, Cinnamon Bark, and Nutmeg
 👑 Available for a limited time in US & Europe markets (US, EU, ES, PL)
 
 ## Cautions

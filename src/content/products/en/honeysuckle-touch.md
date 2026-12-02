@@ -4,7 +4,7 @@
 
 **Category:** Roll-ons (Touch)
 
-**Type:** Limited-Time Floral Essential Oil Roll-On (10 mL, SKU 60232571)
+**Type:** Limited-Time Floral Essential Oil Roll-On (10 mL)
 
 ---
 
