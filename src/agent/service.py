@@ -24,10 +24,10 @@ from .product_links import ensure_product_links_in_markdown, strip_internal_kb_l
 from .user_profile import build_profile_block, has_risk, wants_oil_selection
 from .specialist import (
     is_consultation_query,
-    is_direct_contact_query,
-    DIRECT_CONTACT_REPLY,
-    EN_DIRECT_CONTACT_REPLY,
+    is_channel_query,
+    get_direct_contact_reply,
     SPECIALIST_SHORT_BLOCK,
+    SPECIALIST_LINKS,
     is_low_context,
     is_health_complaint_query,
     has_red_flags,
@@ -367,10 +367,12 @@ async def generate_response(
         print("[agent] 🐾 CAT mention: returning deterministic redirect to the specialist")
         return EN_CAT_REDIRECT_REPLY if is_clearly_english else CAT_REDIRECT_REPLY
 
-    # Прямий запит контактів / Telegram-каналу / Instagram Наталії — миттєва відповідь із реальними посиланнями (без затримки LLM)
-    if is_direct_contact_query(user_text) and not is_health_complaint_query(user_text):
-        print("[agent] 📩 DIRECT CONTACT query: returning deterministic specialist links immediately")
-        return EN_DIRECT_CONTACT_REPLY if is_clearly_english else DIRECT_CONTACT_REPLY
+    # Прямий запит контактів / ТГК / особистої консультації Наталії — миттєва відповідь із точним посиланням (без затримки LLM)
+    if not is_health_complaint_query(user_text):
+        direct_contact_reply = get_direct_contact_reply(user_text, is_english=is_clearly_english)
+        if direct_contact_reply:
+            print("[agent] 📩 DIRECT CONTACT query: returning deterministic specialist link immediately")
+            return direct_contact_reply
 
     # Для RAG-пошуку використовуємо оригінальний запит/скаргу або введений текст,
     # щоб короткі репліки скринінгу (наприклад, «ні») знаходили релевантні олії.
@@ -538,13 +540,17 @@ async def generate_response(
         )
     )
     if (consult_req or mentions_contact_without_url) and not has_natalia_url:
-        if is_clearly_english:
+        if is_channel_query(user_text):
+            if is_clearly_english:
+                text = text.rstrip() + f"\n\n📢 Telegram channel: {SPECIALIST_LINKS['Telegram']}"
+            else:
+                text = text.rstrip() + f"\n\n📢 Telegram-канал Наталії: {SPECIALIST_LINKS['Telegram']}"
+        elif is_clearly_english:
             text = (
                 text.rstrip()
-                + "\n\n🌿 Reach Natalia Kotelianska directly:\n"
-                + "👩‍⚕️ Telegram DM: https://t.me/nkotelianska\n"
-                + "📢 Telegram channel: https://t.me/nkotelianskablog\n"
-                + "📸 Instagram: https://www.instagram.com/nkotelianska/"
+                + "\n\n🌿 Message Natalia Kotelianska directly:\n"
+                + f"👩‍⚕️ Telegram DM: {SPECIALIST_LINKS['Telegram_DM']}\n"
+                + f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}"
             )
         else:
             text = text.rstrip() + SPECIALIST_SHORT_BLOCK

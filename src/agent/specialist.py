@@ -37,17 +37,40 @@ SPECIALIST_CONTACT_BLOCK: str = (
     f"▶️ YouTube: {SPECIALIST_LINKS['YouTube']}"
 )
 
-# Коротка версія для вбудовування в кінець відповіді LLM
+# Коротка версія для вбудовування в кінець відповіді LLM (консультація / наявність / особистий зв'язок)
 SPECIALIST_SHORT_BLOCK: str = (
-    f"\n\n🌿 Зв'язатися з {SPECIALIST_NAME} напряму:\n"
+    f"\n\n🌿 Зв'язатися з {SPECIALIST_NAME} особисто:\n"
     f"👩‍⚕️ Особисто в Telegram: {SPECIALIST_LINKS['Telegram_DM']}\n"
-    f"📢 Telegram-канал: {SPECIALIST_LINKS['Telegram']}\n"
     f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}"
 )
 
-# Миттєва детермінована відповідь на прямі запити контактів / Telegram-каналу / соцмереж Наталії
+# Миттєва детермінована відповідь: запит саме про Telegram-канал (ТГК)
+CHANNEL_CONTACT_REPLY: str = (
+    f"Ось офіційний Telegram-канал {SPECIALIST_NAME}, де зібрані корисні поради про ароматерапію, нутріціологію та олії doTERRA 🌿💛\n\n"
+    f"📢 Telegram-канал: {SPECIALIST_LINKS['Telegram']}"
+)
+
+EN_CHANNEL_CONTACT_REPLY: str = (
+    f"Here is {SPECIALIST_NAME}'s official Telegram channel with tips on aromatherapy, nutrition, and doTERRA oils 🌿💛\n\n"
+    f"📢 Telegram channel: {SPECIALIST_LINKS['Telegram']}"
+)
+
+# Миттєва детермінована відповідь: запит про особистий зв'язок / консультацію / де знайти Наталію
+DM_CONTACT_REPLY: str = (
+    f"Написати {SPECIALIST_NAME} особисто для консультації, підбору олій чи питань щодо наявності можна напряму тут 🌿💛\n\n"
+    f"👩‍⚕️ Особисто в Telegram: {SPECIALIST_LINKS['Telegram_DM']}\n"
+    f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}"
+)
+
+EN_DM_CONTACT_REPLY: str = (
+    f"You can message {SPECIALIST_NAME} directly for a consultation, oil selection, or availability questions 🌿💛\n\n"
+    f"👩‍⚕️ Direct message on Telegram: {SPECIALIST_LINKS['Telegram_DM']}\n"
+    f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}"
+)
+
+# Миттєва детермінована відповідь: запит усіх соцмереж / контактів
 DIRECT_CONTACT_REPLY: str = (
-    f"Звісно! Ось усі офіційні контакти та сторінки {SPECIALIST_NAME} 🌿💛\n\n"
+    f"Звісно! Ось офіційні контакти та сторінки {SPECIALIST_NAME} 🌿💛\n\n"
     f"👩‍⚕️ Написати особисто в Telegram: {SPECIALIST_LINKS['Telegram_DM']}\n"
     f"📢 Telegram-канал: {SPECIALIST_LINKS['Telegram']}\n"
     f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}\n"
@@ -83,18 +106,18 @@ COMPLAINT_CATEGORIES: tuple[str, ...] = (
 RED_FLAG_REDIRECT_BLOCK: str = (
     f"🌿 У твоїй ситуації я не можу підібрати олію самостійно — "
     f"це важливо зробити разом зі спеціалістом, який знає всі деталі. "
-    f"Рекомендую написати {SPECIALIST_NAME} — вона допоможе підібрати "
+    f"Рекомендую написати {SPECIALIST_NAME} особисто — вона допоможе підібрати "
     f"безпечний варіант саме для тебе 💛\n"
-    f"💬 Telegram: {SPECIALIST_LINKS['Telegram']}\n"
+    f"👩‍⚕️ Telegram: {SPECIALIST_LINKS['Telegram_DM']}\n"
     f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}"
 )
 
 EN_RED_FLAG_REDIRECT_BLOCK: str = (
     f"🌿 In your situation, I cannot recommend essential oils independently — "
     f"this should be done together with a specialist who understands all the details. "
-    f"I recommend reaching out to {SPECIALIST_NAME} — she can help you select "
+    f"I recommend messaging {SPECIALIST_NAME} directly — she can help you select "
     f"a safe option tailored specifically to your needs 💛\n"
-    f"💬 Telegram: {SPECIALIST_LINKS['Telegram']}\n"
+    f"👩‍⚕️ Telegram: {SPECIALIST_LINKS['Telegram_DM']}\n"
     f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}"
 )
 
@@ -103,7 +126,7 @@ CAT_REDIRECT_REPLY: str = (
     f"🐾 Для котиків є обмеження щодо використання ефірних олій, тому тут я не даю "
     f"самостійних порад. Щоб не нашкодити твоєму улюбленцю, будь ласка, спершу "
     f"проконсультуйся з {SPECIALIST_NAME} — вона підкаже, що буде безпечно саме для вашого котика 💛\n"
-    f"💬 Telegram: {SPECIALIST_LINKS['Telegram']}\n"
+    f"👩‍⚕️ Telegram: {SPECIALIST_LINKS['Telegram_DM']}\n"
     f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}"
 )
 
@@ -111,7 +134,7 @@ EN_CAT_REDIRECT_REPLY: str = (
     f"🐾 There are restrictions on using essential oils around cats, so I don't give "
     f"independent advice here. To keep your pet safe, please consult {SPECIALIST_NAME} first — "
     f"she will tell you what is safe for your cat 💛\n"
-    f"💬 Telegram: {SPECIALIST_LINKS['Telegram']}\n"
+    f"👩‍⚕️ Telegram: {SPECIALIST_LINKS['Telegram_DM']}\n"
     f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}"
 )
 
@@ -124,7 +147,7 @@ GROUP_CHRONIC_REPLY: str = (
     "💬 напиши мені в особисті повідомлення й опиши свою ситуацію — якщо там є ознаки, "
     f"що потребують уваги спеціаліста, я одразу перенаправлю тебе до {SPECIALIST_NAME};\n"
     f"👩‍⚕️ або звернись напряму за консультацією до {SPECIALIST_NAME}:\n"
-    f"💬 Telegram: {SPECIALIST_LINKS['Telegram']}\n"
+    f"👩‍⚕️ Telegram: {SPECIALIST_LINKS['Telegram_DM']}\n"
     f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}"
 )
 
@@ -135,7 +158,7 @@ EN_GROUP_CHRONIC_REPLY: str = (
     "💬 message me privately and describe your situation — if there are signs that need a specialist's "
     f"attention, I will redirect you to {SPECIALIST_NAME} right away;\n"
     f"👩‍⚕️ or contact {SPECIALIST_NAME} directly for a consultation:\n"
-    f"💬 Telegram: {SPECIALIST_LINKS['Telegram']}\n"
+    f"👩‍⚕️ Telegram: {SPECIALIST_LINKS['Telegram_DM']}\n"
     f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}"
 )
 
@@ -380,28 +403,67 @@ _CONSULTATION_KEYWORDS: tuple[str, ...] = (
     "індивідуально для мене",
 )
 
+_CHANNEL_QUERY_REGEX = re.compile(
+    r"(?:\bтгк\b|тг[\s-]?канал\w*|tg[\s-]?канал\w*|телеграм\w*[\s-]*канал\w*|telegram[\s-]*channel\w*|"
+    r"канал\w*\s+(?:у\s+|в\s+)?(?:натал\w*|котелянськ\w*|котелянск\w*)|"
+    r"(?:який|какой|дай|дайте|подскажи|підкажи|скинь|знаєш|знаешь)\s+(?:у\s+натал\w*\s+|в\s+натал\w*\s+)?(?:телеграм\w*|тг)\s*канал\w*)",
+    re.IGNORECASE,
+)
+
+_DM_CONTACT_REGEX = re.compile(
+    r"(?:особист\w*\s+(?:телеграм\w*|повідомлен\w*|контакт\w*|консультаці\w*)|"
+    r"\bличк\w*|\bлс\b|в\s+личные|"
+    r"(?:хочу|потрібн\w*|нужн\w*|записат\w*|запишіть)\s+(?:на\s+)?(?:особист\w*\s+|онлайн[\s-]?)?консультаці\w*|"
+    r"(?:хочу|нужн\w*|записат\w*)\s+(?:на\s+)?консультаци\w*|"
+    r"(?:де|где|як|как|where|how)\s+(?:я\s+)?(?:зараз\s+|сейчас\s+)?(?:можу\s+|могу\s+|can\s+i\s+)?(?:знайти|найти|зв['’`]?язат\w*|связат\w*|написат\w*|find|contact|reach)\s+(?:з\s+|с\s+)?(?:натал\w*|котелянськ\w*|котелянск\w*|natalia|спеціаліст\w*|специалист\w*))",
+    re.IGNORECASE,
+)
+
 _DIRECT_CONTACT_REGEX = re.compile(
     r"("
-    r"(?:телеграм\w*|telegram|тг[\s-]?канал\w*|tg[\s-]?канал\w*|інстаграм\w*|инстаграм\w*|instagram|ютуб\w*|youtube|фейсбук\w*|facebook|соцмереж\w*|соцсет\w*)"
+    r"\bтгк\b|(?:телеграм\w*|telegram|тг[\s-]?канал\w*|tg[\s-]?канал\w*|інстаграм\w*|инстаграм\w*|instagram|ютуб\w*|youtube|фейсбук\w*|facebook|соцмереж\w*|соцсет\w*)"
     r"|(?:(?:де|где|як|как|where|how)\s+(?:я\s+)?(?:зараз\s+|сейчас\s+)?(?:можу\s+|могу\s+|can\s+i\s+)?(?:знайти|найти|зв['’`]?язат\w*|связат\w*|написат\w*|побачит\w*|увидет\w*|find|contact|reach)\s+(?:з\s+|с\s+)?(?:натал\w*|котелянськ\w*|котелянск\w*|natalia|спеціаліст\w*|специалист\w*))"
     r"|(?:контакт\w*\s+(?:натал\w*|котелянськ\w*|котелянск\w*|спеціаліст\w*|специалист\w*))"
-    r"|(?:(?:який|какой|дай|дайте|подскажи|підкажи|скинь|надішли|пришли|what\s+is)\s+(?:у\s+натал\w*\s+|в\s+натал\w*\s+)?(?:телеграм\w*|telegram|тг|інстаграм\w*|инстаграм\w*|instagram|канал\w*|посилання|ссылк\w*|контакт\w*))"
+    r"|(?:(?:який|какой|дай|дайте|подскажи|підкажи|скинь|надішли|пришли|what\s+is)\s+(?:у\s+натал\w*\s+|в\s+натал\w*\s+)?(?:телеграм\w*|telegram|тг|тгк|інстаграм\w*|инстаграм\w*|instagram|канал\w*|посилання|ссылк\w*|контакт\w*))"
+    r"|(?:(?:хочу|потрібн\w*|нужн\w*|записат\w*|запишіть)\s+(?:на\s+)?(?:особист\w*\s+|онлайн[\s-]?)?консультац[іїи]\w*)"
+    r"|\bличк\w*\s+натал\w*|особист\w*\s+телеграм\w*"
     r")",
     re.IGNORECASE,
 )
 
 
 def is_direct_contact_query(text: str) -> bool:
-    """Повертає True для прямих запитів контактів/Telegram-каналу/Instagram Наталії (миттєва відповідь з усіма посиланнями)."""
+    """Повертає True для прямих запитів контактів/Telegram-каналу/особистої консультації Наталії."""
     if not text:
         return False
     low = _normalize_for_detection(text)
     if not _DIRECT_CONTACT_REGEX.search(low):
         return False
-    # Якщо запит про наявність конкретної олії або симптом — нехай відповість RAG з кнопкою продукту + контактами
+    # Якщо запит про наявність конкретної олії або ціну — нехай відповість RAG з кнопкою продукту + контактами
     if re.search(r"\b(?:олі[яюїй]|масл\w*|суміш\w*|смес\w*|serenity|lavender|on\s*guard|deep\s*blue|наявност\w*|наличи\w*|ціна|цена|коштує|стоит)\b", low):
         return False
     return True
+
+
+def is_channel_query(text: str) -> bool:
+    """True, якщо користувач питає саме про Telegram-канал (ТГК) Наталії."""
+    return bool(text) and bool(_CHANNEL_QUERY_REGEX.search(_normalize_for_detection(text)))
+
+
+def get_direct_contact_reply(text: str, is_english: bool = False) -> str | None:
+    """Повертає точну миттєву відповідь: ТГК для запитів про канал, особистий Telegram для консультації/лічки."""
+    if not is_direct_contact_query(text):
+        return None
+    low = _normalize_for_detection(text)
+    wants_channel = bool(_CHANNEL_QUERY_REGEX.search(low))
+    wants_dm = bool(_DM_CONTACT_REGEX.search(low))
+    wants_other_social = bool(re.search(r"(?:інстаграм|инстаграм|instagram|ютуб|youtube|фейсбук|facebook|соцмереж|соцсет)", low))
+
+    if wants_channel and not wants_dm and not wants_other_social:
+        return EN_CHANNEL_CONTACT_REPLY if is_english else CHANNEL_CONTACT_REPLY
+    if wants_dm and not wants_channel and not wants_other_social:
+        return EN_DM_CONTACT_REPLY if is_english else DM_CONTACT_REPLY
+    return EN_DIRECT_CONTACT_REPLY if is_english else DIRECT_CONTACT_REPLY
 
 
 def is_consultation_query(text: str) -> bool:

@@ -265,7 +265,9 @@ class TestSpecialistScreening:
     @pytest.mark.parametrize("query,expected_direct,expected_consult", [
         ("Какой телеграмм канал у Натальи?", True, True),
         ("Ты знаешь какой у Натальи телеграм канал?", True, True),
+        ("Дай посилання на тгк", True, True),
         ("Подскажи пожалуйста , где я сейчас могу найти Наталью ?", True, True),
+        ("Хочу записатися на особисту консультацію", True, True),
         ("Який інстаграм у Наталії?", True, True),
         ("Where can I find Natalia's Telegram channel?", True, True),
         ("А у Натальи сейчас есть в наличии такое масло , serenity ?", False, True),
@@ -273,10 +275,17 @@ class TestSpecialistScreening:
         ("Розкажи про лаванду", False, False),
     ])
     def test_contact_and_availability_queries(self, query: str, expected_direct: bool, expected_consult: bool):
-        from src.agent.specialist import is_direct_contact_query, is_consultation_query, DIRECT_CONTACT_REPLY
+        from src.agent.specialist import is_direct_contact_query, is_consultation_query, get_direct_contact_reply
         assert is_direct_contact_query(query) is expected_direct
         assert is_consultation_query(query) is expected_consult
-        assert "https://t.me/nkotelianskablog" in DIRECT_CONTACT_REPLY
-        assert "https://t.me/nkotelianska" in DIRECT_CONTACT_REPLY
-        assert "https://www.instagram.com/nkotelianska/" in DIRECT_CONTACT_REPLY
+
+        ch_reply = get_direct_contact_reply("Какой телеграмм канал у Натальи?")
+        assert ch_reply is not None
+        assert "https://t.me/nkotelianskablog" in ch_reply
+        assert "https://t.me/nkotelianska\n" not in ch_reply
+
+        dm_reply = get_direct_contact_reply("Хочу записатися на особисту консультацію")
+        assert dm_reply is not None
+        assert "https://t.me/nkotelianska" in dm_reply
+        assert "https://t.me/nkotelianskablog" not in dm_reply
 
