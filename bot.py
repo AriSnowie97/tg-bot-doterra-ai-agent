@@ -362,6 +362,17 @@ async def _reply_with_feedback(message: Message, text: str, sticker_id: str | No
                         _open_app_button(btn_label, f"{webapp_url}#/article/{clean_slug}", message.chat.type)
                     ])
                 
+    # Якщо у відповіді є посилання на Наталію — додаємо зручні клікабельні кнопки під повідомленням
+    low_clean = clean_text.lower()
+    if "t.me/nkotelianskablog" in low_clean:
+        keyboard.inline_keyboard.insert(0, [
+            InlineKeyboardButton(text="📢 Telegram-канал Наталії", url="https://t.me/nkotelianskablog")
+        ])
+    if re.search(r"https?://t\.me/nkotelianska(?:/|\b)(?!blog)", low_clean):
+        keyboard.inline_keyboard.insert(0, [
+            InlineKeyboardButton(text="👩‍⚕️ Написати Наталії в Telegram", url="https://t.me/nkotelianska")
+        ])
+
     try:
         await sent.edit_reply_markup(reply_markup=keyboard)
     except Exception as e:
@@ -540,12 +551,15 @@ async def command_ask_handler(message: Message, command: CommandObject, state: F
 
     try:
         profile = await load_profile(message)
-        response = await generate_response(
-            ask_text,
-            user_profile=profile,
-            is_group_chat=message.chat.type != ChatType.PRIVATE,
-            is_ongoing_dialogue=is_ongoing,
-            time_of_day_greeting=time_of_day_greeting,
+        response = await asyncio.wait_for(
+            generate_response(
+                ask_text,
+                user_profile=profile,
+                is_group_chat=message.chat.type != ChatType.PRIVATE,
+                is_ongoing_dialogue=is_ongoing,
+                time_of_day_greeting=time_of_day_greeting,
+            ),
+            timeout=55.0,
         )
         stop_typing.set()
         typing_task.cancel()
@@ -563,14 +577,23 @@ async def command_ask_handler(message: Message, command: CommandObject, state: F
         )
         await _reply_with_feedback(message, response)
         await remember_from_message(message, ask_text)
+    except asyncio.TimeoutError:
+        await message.reply(
+            "🌿 Зараз сервіс відповідає трохи повільніше, ніж зазвичай. "
+            "Спробуй, будь ласка, надіслати питання ще раз через хвилинку або напиши Наталії напряму:\n"
+            "👩‍⚕️ Telegram: https://t.me/nkotelianska\n"
+            "📢 Канал: https://t.me/nkotelianskablog 💛"
+        )
+        print(f"[command_ask] Timeout (>55s) for query len={len(ask_text)}")
     except Exception as e:
-        stop_typing.set()
-        typing_task.cancel()
         if isinstance(e, BudgetExceededError) or "BudgetExceeded" in type(e).__name__:
             await message.reply(BUDGET_EXCEEDED_MESSAGE)
             return
         await message.reply("😔 Виникла помилка при обробці запиту. Спробуй ще раз.")
         print(f"[command_ask] Error ({type(e).__name__}): {redact(e)}")
+    finally:
+        stop_typing.set()
+        typing_task.cancel()
 
 
 @dp.message(AskStates.waiting_for_question, F.text, ~F.text.startswith("/"))
@@ -630,12 +653,15 @@ async def ask_question_handler(message: Message, state: FSMContext) -> None:
 
     try:
         profile = await load_profile(message)
-        response = await generate_response(
-            user_text,
-            user_profile=profile,
-            is_group_chat=message.chat.type != ChatType.PRIVATE,
-            is_ongoing_dialogue=is_ongoing,
-            time_of_day_greeting=time_of_day_greeting,
+        response = await asyncio.wait_for(
+            generate_response(
+                user_text,
+                user_profile=profile,
+                is_group_chat=message.chat.type != ChatType.PRIVATE,
+                is_ongoing_dialogue=is_ongoing,
+                time_of_day_greeting=time_of_day_greeting,
+            ),
+            timeout=55.0,
         )
         stop_typing.set()
         typing_task.cancel()
@@ -652,11 +678,20 @@ async def ask_question_handler(message: Message, state: FSMContext) -> None:
         )
         await _reply_with_feedback(message, response)
         await remember_from_message(message, user_text)
+    except asyncio.TimeoutError:
+        await message.reply(
+            "🌿 Зараз сервіс відповідає трохи повільніше, ніж зазвичай. "
+            "Спробуй, будь ласка, надіслати питання ще раз через хвилинку або напиши Наталії напряму:\n"
+            "👩‍⚕️ Telegram: https://t.me/nkotelianska\n"
+            "📢 Канал: https://t.me/nkotelianskablog 💛"
+        )
+        print(f"[ask_question] Timeout (>55s) for query len={len(user_text)}")
     except Exception as e:
-        stop_typing.set()
-        typing_task.cancel()
         await message.reply("😔 Виникла помилка при обробці запиту. Спробуй ще раз.")
         print(f"[ask_question] Error ({type(e).__name__}): {redact(e)}")
+    finally:
+        stop_typing.set()
+        typing_task.cancel()
 
 
 # Адмін-задачі, що зараз виконуються (захист від подвійного /post і паралельного /sync_db)
@@ -1426,15 +1461,18 @@ async def on_message(message: Message, bot: Bot, state: FSMContext) -> None:
 
     try:
         profile = await load_profile(message)
-        response = await generate_response(
-            user_text,
-            user_profile=profile,
-            is_group_chat=message.chat.type != ChatType.PRIVATE,
-            screening_mode=pass_mode,
-            conversation_context=conversation_context,
-            original_query=orig_query,
-            is_ongoing_dialogue=is_ongoing,
-            time_of_day_greeting=time_of_day_greeting,
+        response = await asyncio.wait_for(
+            generate_response(
+                user_text,
+                user_profile=profile,
+                is_group_chat=message.chat.type != ChatType.PRIVATE,
+                screening_mode=pass_mode,
+                conversation_context=conversation_context,
+                original_query=orig_query,
+                is_ongoing_dialogue=is_ongoing,
+                time_of_day_greeting=time_of_day_greeting,
+            ),
+            timeout=55.0,
         )
 
         stop_typing.set()
@@ -1510,9 +1548,15 @@ async def on_message(message: Message, bot: Bot, state: FSMContext) -> None:
             except Exception as e:
                 print(f"[bot] Accompanying sticker error: {redact(e)}")
 
+    except asyncio.TimeoutError:
+        await message.reply(
+            "🌿 Зараз сервіс відповідає трохи повільніше, ніж зазвичай. "
+            "Спробуй, будь ласка, надіслати питання ще раз через хвилинку або напиши Наталії напряму:\n"
+            "👩‍⚕️ Telegram: https://t.me/nkotelianska\n"
+            "📢 Канал: https://t.me/nkotelianskablog 💛"
+        )
+        print(f"[on_message] Timeout (>55s) for query len={len(user_text)}")
     except Exception as e:
-        stop_typing.set()
-        typing_task.cancel()
         if isinstance(e, BudgetExceededError) or "BudgetExceeded" in type(e).__name__:
             await message.reply(BUDGET_EXCEEDED_MESSAGE)
             return
@@ -1520,6 +1564,9 @@ async def on_message(message: Message, bot: Bot, state: FSMContext) -> None:
             "😔 Виникла помилка при обробці запиту. Спробуй ще раз."
         )
         print(f"[on_message] Error: {type(e).__name__}: {redact(e)}")
+    finally:
+        stop_typing.set()
+        typing_task.cancel()
 
 
 @dp.message(F.sticker)

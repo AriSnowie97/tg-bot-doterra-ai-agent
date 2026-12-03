@@ -9,11 +9,17 @@ from . import LLMProvider
 
 class GeminiFlashProvider(LLMProvider):
     NAME = "GeminiFlashProvider"
-    
+    HTTP_TIMEOUT_MS = int(os.getenv("GEMINI_HTTP_TIMEOUT_MS", "20000"))
+
     LLM_API_KEYS = [
-        os.getenv("GEMINI_API_KEY_1", ""),
-        os.getenv("GEMINI_API_KEY_2", ""),
-        os.getenv("GEMINI_API_KEY_3", "")
+        k.strip()
+        for k in (
+            os.getenv("GEMINI_API_KEY_1", ""),
+            os.getenv("GEMINI_API_KEY_2", ""),
+            os.getenv("GEMINI_API_KEY_3", ""),
+            os.getenv("GEMINI_API_KEY", ""),
+        )
+        if k and k.strip()
     ]
 
     EMBED_MODELS = [
@@ -29,7 +35,22 @@ class GeminiFlashProvider(LLMProvider):
 
 
     def _get_client(self, api_key: str):
-        return genai.Client(api_key=api_key)
+        try:
+            return genai.Client(
+                api_key=api_key,
+                http_options=types.HttpOptions(
+                    timeout=self.HTTP_TIMEOUT_MS,
+                    retry_options=types.HttpRetryOptions(attempts=1),
+                ),
+            )
+        except Exception:
+            try:
+                return genai.Client(
+                    api_key=api_key,
+                    http_options=types.HttpOptions(timeout=self.HTTP_TIMEOUT_MS),
+                )
+            except Exception:
+                return genai.Client(api_key=api_key)
 
 
     def _embed_content(self, api_key: str, content: str) -> list[float]:

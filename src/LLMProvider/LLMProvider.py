@@ -1,4 +1,5 @@
 # Standard
+import os
 import re
 import asyncio
 import time
@@ -19,6 +20,9 @@ from .budget import budget_manager
 
 # Жорстка стеля звернень до Gemini на один generate_content (ключі × моделі × повтори)
 MAX_TOTAL_CALLS = 12
+# Таймаути: один завислий 503-вузол Gemini не повинен тримати користувача 9 хвилин
+PER_CALL_TIMEOUT_SECONDS = float(os.getenv("LLM_CALL_TIMEOUT", "18"))
+TOTAL_GENERATION_TIMEOUT_SECONDS = float(os.getenv("LLM_TOTAL_TIMEOUT", "45"))
 
 class LLMProvider(ABC):
     """LLMProvider - інтерфейс для LLMs, абстрактний клас, що
@@ -74,25 +78,34 @@ class LLMProvider(ABC):
                                models: list[str] | None = None) -> str:
         """Генерація відповіді на основі prompt."""
         models = models if models is not None else self.GENERATION_MODELS
+        api_keys = [k for k in self.LLM_API_KEYS if k and k.strip()]
+        if not api_keys:
+            raise RuntimeError(f"Для {self.NAME} не налаштовано жодного API-ключа.")
         last_error: Exception | None = None
         calls = 0
-        
+        deadline = time.monotonic() + TOTAL_GENERATION_TIMEOUT_SECONDS
+
         # Перевірка глобального бюджету перед зверненням до генеративної моделі
         budget_manager.check_and_consume("generate")
 
         for attempt in range(1, MAX_RETRIES + 2):
-            for api_key in self.LLM_API_KEYS:
+            for api_key in api_keys:
                 for model in models:
-                    if calls >= MAX_TOTAL_CALLS:
+                    remaining = deadline - time.monotonic()
+                    if calls >= MAX_TOTAL_CALLS or remaining <= 1.0:
                         break
                     calls += 1
+                    call_timeout = min(PER_CALL_TIMEOUT_SECONDS, remaining)
                     try:
-                        response = await asyncio.to_thread(
-                            self._generate_content,
-                            api_key=api_key,
-                            model=model,
-                            content=content,
-                            config=config
+                        response = await asyncio.wait_for(
+                            asyncio.to_thread(
+                                self._generate_content,
+                                api_key=api_key,
+                                model=model,
+                                content=content,
+                                config=config
+                            ),
+                            timeout=call_timeout,
                         )
 
                         if response.text is None:
@@ -102,6 +115,11 @@ class LLMProvider(ABC):
                         else:
                             print(f"[agent] ✅ Success: key=#{key_fingerprint(api_key)}, model={model}")
                             return response
+
+                    except asyncio.TimeoutError as e:
+                        last_error = TimeoutError(f"timeout {call_timeout:.0f}s on model={model}")
+                        print(f"[agent] ⏱️ Timeout ({call_timeout:.0f}s) on model={model}, key=#{key_fingerprint(api_key)} -> next")
+                        continue
 
                     except Exception as e:
                         error_str = str(e)
@@ -124,11 +142,11 @@ class LLMProvider(ABC):
 
                         print(f"[agent] Unknown error on model={model}: {redact(e)}")
                         continue
-                if calls >= MAX_TOTAL_CALLS:
+                if calls >= MAX_TOTAL_CALLS or time.monotonic() >= deadline:
                     break
-            
-            if calls >= MAX_TOTAL_CALLS:
-                print(f"[agent] Call budget exhausted ({MAX_TOTAL_CALLS}), giving up.")
+
+            if calls >= MAX_TOTAL_CALLS or time.monotonic() >= deadline:
+                print(f"[agent] Call/time budget exhausted (calls={calls}), giving up.")
                 break
 
             if attempt <= MAX_RETRIES:

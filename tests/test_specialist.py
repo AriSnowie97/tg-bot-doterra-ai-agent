@@ -262,3 +262,21 @@ class TestSpecialistScreening:
         # Сам діалог з питаннями бота не повинен викликати red flag у користувача, який відповів «ні»
         assert has_red_flags(user_only) is False
 
+    @pytest.mark.parametrize("query,expected_direct,expected_consult", [
+        ("Какой телеграмм канал у Натальи?", True, True),
+        ("Ты знаешь какой у Натальи телеграм канал?", True, True),
+        ("Подскажи пожалуйста , где я сейчас могу найти Наталью ?", True, True),
+        ("Який інстаграм у Наталії?", True, True),
+        ("Where can I find Natalia's Telegram channel?", True, True),
+        ("А у Натальи сейчас есть в наличии такое масло , serenity ?", False, True),
+        ("Скільки коштує лаванда?", False, True),
+        ("Розкажи про лаванду", False, False),
+    ])
+    def test_contact_and_availability_queries(self, query: str, expected_direct: bool, expected_consult: bool):
+        from src.agent.specialist import is_direct_contact_query, is_consultation_query, DIRECT_CONTACT_REPLY
+        assert is_direct_contact_query(query) is expected_direct
+        assert is_consultation_query(query) is expected_consult
+        assert "https://t.me/nkotelianskablog" in DIRECT_CONTACT_REPLY
+        assert "https://t.me/nkotelianska" in DIRECT_CONTACT_REPLY
+        assert "https://www.instagram.com/nkotelianska/" in DIRECT_CONTACT_REPLY
+

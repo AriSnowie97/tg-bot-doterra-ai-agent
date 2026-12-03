@@ -19,28 +19,51 @@ import re
 SPECIALIST_NAME: str = "Наталія Котелянська"
 
 SPECIALIST_LINKS: dict[str, str] = {
-    "Instagram": "https://www.instagram.com/nkotelianska/",
-    "Facebook":  "https://www.facebook.com/people/Nataliia-Kotelianska/100075977371849/",
-    "Telegram":  "https://t.me/nkotelianskablog",
-    "YouTube":   "https://www.youtube.com/channel/UCnI0gmLL6nUhjzyLB69KBkQ",
+    "Telegram_DM": "https://t.me/nkotelianska",
+    "Telegram":    "https://t.me/nkotelianskablog",
+    "Instagram":   "https://www.instagram.com/nkotelianska/",
+    "Facebook":    "https://www.facebook.com/people/Nataliia-Kotelianska/100075977371849/",
+    "YouTube":     "https://www.youtube.com/channel/UCnI0gmLL6nUhjzyLB69KBkQ",
 }
 
 # Готовий блок для вставки в промпт та відповіді
 SPECIALIST_CONTACT_BLOCK: str = (
-    f"📩 Для персональної консультації, підбору продуктів або будь-яких "
-    f"питань щодо послуг — зв'яжіться з {SPECIALIST_NAME} напряму:\n"
+    f"📩 Для персональної консультації, перевірки наявності олій, замовлення або будь-яких "
+    f"питань — зв'яжись із {SPECIALIST_NAME} напряму:\n"
+    f"👩‍⚕️ Особисто в Telegram: {SPECIALIST_LINKS['Telegram_DM']}\n"
+    f"📢 Telegram-канал: {SPECIALIST_LINKS['Telegram']}\n"
     f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}\n"
     f"👥 Facebook: {SPECIALIST_LINKS['Facebook']}\n"
-    f"💬 Telegram-канал: {SPECIALIST_LINKS['Telegram']}\n"
     f"▶️ YouTube: {SPECIALIST_LINKS['YouTube']}"
 )
 
 # Коротка версія для вбудовування в кінець відповіді LLM
 SPECIALIST_SHORT_BLOCK: str = (
-    f"\n\n🌿 Якщо хочеш персональну консультацію або маєш питання щодо "
-    f"підбору продуктів — звертайся до {SPECIALIST_NAME}:\n"
-    f"💬 Telegram: {SPECIALIST_LINKS['Telegram']}\n"
+    f"\n\n🌿 Зв'язатися з {SPECIALIST_NAME} напряму:\n"
+    f"👩‍⚕️ Особисто в Telegram: {SPECIALIST_LINKS['Telegram_DM']}\n"
+    f"📢 Telegram-канал: {SPECIALIST_LINKS['Telegram']}\n"
     f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}"
+)
+
+# Миттєва детермінована відповідь на прямі запити контактів / Telegram-каналу / соцмереж Наталії
+DIRECT_CONTACT_REPLY: str = (
+    f"Звісно! Ось усі офіційні контакти та сторінки {SPECIALIST_NAME} 🌿💛\n\n"
+    f"👩‍⚕️ Написати особисто в Telegram: {SPECIALIST_LINKS['Telegram_DM']}\n"
+    f"📢 Telegram-канал: {SPECIALIST_LINKS['Telegram']}\n"
+    f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}\n"
+    f"👥 Facebook: {SPECIALIST_LINKS['Facebook']}\n"
+    f"▶️ YouTube: {SPECIALIST_LINKS['YouTube']}\n\n"
+    "Наталія з радістю допоможе з підбором олій, наявністю та персональною консультацією 🌸"
+)
+
+EN_DIRECT_CONTACT_REPLY: str = (
+    f"Of course! Here are all official contacts and channels for {SPECIALIST_NAME} 🌿💛\n\n"
+    f"👩‍⚕️ Direct message on Telegram: {SPECIALIST_LINKS['Telegram_DM']}\n"
+    f"📢 Telegram channel: {SPECIALIST_LINKS['Telegram']}\n"
+    f"📸 Instagram: {SPECIALIST_LINKS['Instagram']}\n"
+    f"👥 Facebook: {SPECIALIST_LINKS['Facebook']}\n"
+    f"▶️ YouTube: {SPECIALIST_LINKS['YouTube']}\n\n"
+    "Natalia will be happy to help you with oil selection, availability, or a personal consultation 🌸"
 )
 
 # ---------------------------------------------------------------------------
@@ -332,33 +355,59 @@ def should_include_medical_disclaimer(
 # Слова, що чітко вказують: людина хоче консультацію або послугу,
 # а не відповідь з бази знань.
 _CONSULTATION_KEYWORDS: tuple[str, ...] = (
-    # Ціна / покупка
+    # Ціна / покупка / наявність (UK / RU / EN)
     "скільки коштує", "ціна", "прайс", "вартість", "де купити",
     "як купити", "де замовити", "як замовити", "замовити", "придбати",
-    # Консультація
+    "в наявності", "є в наявності", "в наличии", "есть в наличии",
+    "сколько стоит", "цена", "стоимость", "где купить", "как купить",
+    "где заказать", "как заказать", "заказать", "купить", "приобрести",
+    "how much", "price", "where to buy", "how to buy", "in stock", "order",
+    # Консультація та контакти / соцмережі (UK / RU / EN)
     "хочу консультацію", "запишіть мене", "записатись", "запис",
-    "особиста консультація", "онлайн консультація", "консультація",
-    "зв'язатись", "контакти", "написати", "як зв'язатись",
-    # Послуги
-    "стати партнером", "партнерство", "реєстрація", "вступити",
-    "вступ до команди", "доєднатись до команди",
+    "особиста консультація", "онлайн консультація", "консультація", "консультацию", "консультация",
+    "зв'язатись", "зв'язатися", "связаться", "контакти", "контакты", "contact",
+    "написати натал", "написать натал", "як зв'язатись", "как связаться",
+    "знайти натал", "найти натал", "де знайти", "где найти", "find natalia",
+    "телеграм", "телеграмм", "тг канал", "тг-канал", "tg канал", "telegram",
+    "інстаграм", "инстаграм", "інста", "инста", "instagram",
+    "ютуб", "youtube", "фейсбук", "facebook", "соцмереж", "соцсет",
+    "канал натал", "канал у натал",
+    # Послуги / партнерство
+    "стати партнером", "стать партнером", "партнерство", "реєстрація", "регистрация",
+    "вступити", "вступ до команди", "доєднатись до команди",
     # Підбір
     "підбери мені", "підібрати", "порекомендуй персонально",
     "індивідуально для мене",
 )
 
+_DIRECT_CONTACT_REGEX = re.compile(
+    r"("
+    r"(?:телеграм\w*|telegram|тг[\s-]?канал\w*|tg[\s-]?канал\w*|інстаграм\w*|инстаграм\w*|instagram|ютуб\w*|youtube|фейсбук\w*|facebook|соцмереж\w*|соцсет\w*)"
+    r"|(?:(?:де|где|як|как|where|how)\s+(?:я\s+)?(?:зараз\s+|сейчас\s+)?(?:можу\s+|могу\s+|can\s+i\s+)?(?:знайти|найти|зв['’`]?язат\w*|связат\w*|написат\w*|побачит\w*|увидет\w*|find|contact|reach)\s+(?:з\s+|с\s+)?(?:натал\w*|котелянськ\w*|котелянск\w*|natalia|спеціаліст\w*|специалист\w*))"
+    r"|(?:контакт\w*\s+(?:натал\w*|котелянськ\w*|котелянск\w*|спеціаліст\w*|специалист\w*))"
+    r"|(?:(?:який|какой|дай|дайте|подскажи|підкажи|скинь|надішли|пришли|what\s+is)\s+(?:у\s+натал\w*\s+|в\s+натал\w*\s+)?(?:телеграм\w*|telegram|тг|інстаграм\w*|инстаграм\w*|instagram|канал\w*|посилання|ссылк\w*|контакт\w*))"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def is_direct_contact_query(text: str) -> bool:
+    """Повертає True для прямих запитів контактів/Telegram-каналу/Instagram Наталії (миттєва відповідь з усіма посиланнями)."""
+    if not text:
+        return False
+    low = _normalize_for_detection(text)
+    if not _DIRECT_CONTACT_REGEX.search(low):
+        return False
+    # Якщо запит про наявність конкретної олії або симптом — нехай відповість RAG з кнопкою продукту + контактами
+    if re.search(r"\b(?:олі[яюїй]|масл\w*|суміш\w*|смес\w*|serenity|lavender|on\s*guard|deep\s*blue|наявност\w*|наличи\w*|ціна|цена|коштує|стоит)\b", low):
+        return False
+    return True
+
 
 def is_consultation_query(text: str) -> bool:
-    """Повертає True, якщо запит явно про консультацію, ціни або послуги.
-
-    Args:
-        text: текст повідомлення користувача.
-
-    Returns:
-        True якщо знайдено ключове слово-тригер.
-    """
-    lower = text.lower()
-    return any(kw in lower for kw in _CONSULTATION_KEYWORDS)
+    """Повертає True, якщо запит явно про консультацію, контакти, наявність, ціни або послуги."""
+    lower = _normalize_for_detection(text)
+    return any(kw in lower for kw in _CONSULTATION_KEYWORDS) or bool(_DIRECT_CONTACT_REGEX.search(lower))
 
 
 # ---------------------------------------------------------------------------

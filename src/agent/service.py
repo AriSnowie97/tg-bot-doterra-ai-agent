@@ -24,6 +24,10 @@ from .product_links import ensure_product_links_in_markdown, strip_internal_kb_l
 from .user_profile import build_profile_block, has_risk, wants_oil_selection
 from .specialist import (
     is_consultation_query,
+    is_direct_contact_query,
+    DIRECT_CONTACT_REPLY,
+    EN_DIRECT_CONTACT_REPLY,
+    SPECIALIST_SHORT_BLOCK,
     is_low_context,
     is_health_complaint_query,
     has_red_flags,
@@ -363,13 +367,24 @@ async def generate_response(
         print("[agent] 🐾 CAT mention: returning deterministic redirect to the specialist")
         return EN_CAT_REDIRECT_REPLY if is_clearly_english else CAT_REDIRECT_REPLY
 
+    # Прямий запит контактів / Telegram-каналу / Instagram Наталії — миттєва відповідь із реальними посиланнями (без затримки LLM)
+    if is_direct_contact_query(user_text) and not is_health_complaint_query(user_text):
+        print("[agent] 📩 DIRECT CONTACT query: returning deterministic specialist links immediately")
+        return EN_DIRECT_CONTACT_REPLY if is_clearly_english else DIRECT_CONTACT_REPLY
+
     # Для RAG-пошуку використовуємо оригінальний запит/скаргу або введений текст,
     # щоб короткі репліки скринінгу (наприклад, «ні») знаходили релевантні олії.
     rag_query = original_query or (user_context if user_context else user_text)
 
-    # 1. Знаходимо релевантні чанки з БД (із захистом від помилок квот 429 ембеддингів)
+    # 1. Знаходимо релевантні чанки з БД (із таймаутом та захистом від помилок квот 429 ембеддингів)
     try:
-        chunks = await asyncio.to_thread(search_chunks, rag_query, TOP_K)
+        chunks = await asyncio.wait_for(
+            asyncio.to_thread(search_chunks, rag_query, TOP_K),
+            timeout=12.0,
+        )
+    except asyncio.TimeoutError:
+        print("[agent] ⏱️ Embedding/DB search timed out after 12s")
+        chunks = []
     except BudgetExceededError:
         print("[agent] ⚠️ Global LLM Budget exceeded during embedding")
         return BUDGET_EXCEEDED_MESSAGE
@@ -511,6 +526,28 @@ async def generate_response(
     ]
     if any(marker in text for marker in leakage_markers):
         raise RuntimeError(f"[agent] Виявлено витік промпту у відповіді моделі — пропускаємо")
+
+    # Гарантія реальних посилань Наталії: якщо питання про наявність/консультацію/контакти або модель
+    # згадала Telegram/Instagram/«за посиланням», але забула вставити сам URL — додаємо блок із посиланнями.
+    has_natalia_url = ("t.me/nkotelianska" in text.lower()) or ("instagram.com/nkotelianska" in text.lower())
+    mentions_contact_without_url = bool(
+        re.search(
+            r"(?:telegram|телеграм|instagram|інстаграм|за\s+посиланням|зв['’`]?язатися\s+з\s+наталі|запитати\s+у\s+наталі|звернутися\s+до\s+наталі)",
+            text,
+            re.IGNORECASE,
+        )
+    )
+    if (consult_req or mentions_contact_without_url) and not has_natalia_url:
+        if is_clearly_english:
+            text = (
+                text.rstrip()
+                + "\n\n🌿 Reach Natalia Kotelianska directly:\n"
+                + "👩‍⚕️ Telegram DM: https://t.me/nkotelianska\n"
+                + "📢 Telegram channel: https://t.me/nkotelianskablog\n"
+                + "📸 Instagram: https://www.instagram.com/nkotelianska/"
+            )
+        else:
+            text = text.rstrip() + SPECIALIST_SHORT_BLOCK
 
     # Визначаємо, чи потрібен медичний дисклеймер
     needs_disclaimer = should_include_medical_disclaimer(
