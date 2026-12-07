@@ -1,24 +1,25 @@
-![doTERRA Product](https://beautis.com.ua/wa-data/public/shop/products/00/webp/47/46/14647/images/51050/51050.411x411.webp)
+![doTERRA Product](/images/products/doterra-serenity-combo-pack.jpg)
 
-# dōTERRA Serenity® Combo Pack
+# dōTERRA Serenity® Sleep Bundle / Combo Pack
 
 **Category:** Kits & Collections
 
-**Type:** Sleep Kit
+**Type:** Complete Sleep System (Blend + Softgels + Stick + Valerian)
 
 
 ---
 
 ## Short Description
 
-👑 A product duo for a full, restful sleep
-👑 Combines an essential oil blend and softgels for a comprehensive approach to rest
-👑 Soothing aroma of cedarwood, ho wood, and vetiver
+👑 Complete sleep wellness bundle for deep, restful sleep
+👑 Combines dōTERRA Serenity® Restful Blend, Restful Complex Softgels, and Serenity® Stick + Valerian
+👑 Calming aroma of lavender, cedarwood, ho wood, valerian, and vetiver
 
 ## Composition and Key Ingredients
 
-▫️ dōTERRA Serenity® Restful Blend — 15 ml essential blend (lavender, cedarwood, coriander, ylang ylang, marjoram, roman chamomile, vetiver, sandalwood, tonka bean, vanilla)
-▫️ dōTERRA Serenity® Restful Complex Softgels — softgels with lavender, valerian, and tart cherry
+▫️ dōTERRA Serenity® Restful Blend — calming essential oil blend (lavender, cedarwood, coriander, ylang ylang, marjoram, roman chamomile, vetiver, sandalwood, tonka bean, vanilla)
+▫️ dōTERRA Serenity® Restful Complex Softgels — 60 softgels with lavender essential oil, L-theanine, lemon balm, passionflower, and chamomile
+▫️ dōTERRA Serenity® Stick + Valerian — convenient topical calming stick infused with Serenity® blend and Valerian essential oil
 
 ## Indications
 
@@ -27,8 +28,8 @@
 
 ## Directions for Use
 
-🔹 Topically: apply the blend to the bottoms of feet before bedtime, diluted with a carrier oil
-🔹 Softgels: 2 softgels 30 minutes before sleep
+🔹 Topically & Aromatically: glide Serenity® Stick + Valerian onto neck, shoulders, or bottoms of feet before bedtime, or diffuse 3–4 drops of Serenity® Restful Blend in the evening
+🔹 Softgels: 1–2 softgels 30 minutes before sleep
 
 ## Compatibility with Other doTERRA Products
 
