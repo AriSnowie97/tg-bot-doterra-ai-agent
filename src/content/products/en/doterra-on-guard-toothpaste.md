@@ -2,7 +2,7 @@
 
 # dōTERRA On Guard® Toothpaste
 
-**Category:** Home Care
+**Category:** Personal Care
 
 **Type:** Toothpaste
 

@@ -321,5 +321,12 @@ class TestContentLinks:
         ):
             assert ua_articles[s]["tag"] == "Суміші олій", f"{s} має бути в Суміші олій"
 
+        # Зубні пасти (On Guard + SuperMint) та ополіскувач — у «Догляд за собою», а не в «Товари для дому»
+        for s in ("doterra-on-guard-toothpaste", "doterra-supermint-toothpaste", "doterra-on-guard-mouth-rinse"):
+            assert ua_articles[s]["tag"] == "Догляд за собою", f"{s} має бути в Догляд за собою"
+        # SuperMint концентрат (15 мл) має власне фото флакона 15 мл, відмінне від ролера Touch
+        assert "doterra-supermint.jpg" in ua_articles["doterra-supermint"]["image"]
+        assert "15 мл" in ua_articles["doterra-supermint"]["title"]
+
         assert "accessories" not in en_articles
 

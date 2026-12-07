@@ -2,7 +2,7 @@
 
 # dōTERRA On Guard® Mouth Rinse
 
-**Category:** Home Care
+**Category:** Personal Care
 
 **Type:** Mouth Rinse
 

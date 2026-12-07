@@ -87,10 +87,10 @@ def infer_category(slug: str, title: str, url: str = "") -> tuple[str, str]:
     if any(k in text for k in ("capsule", "softgel", "supplement", "vitamin", "probiotic", "complex", "beadlet", "chewable", "gum", "protein", "greens", "omega", "vmg", "metapwr", "terrazyme", "llv", "pb-assist", "pb-restore", "enzyme", "mineral", "phossil", "shake", "proterra", "drops", "фермент", "мінерал", "шейк", "льодяник")):
         return "БАДи", "Supplements"
     # 5. Товари для дому
-    if any(k in text for k in ("abode", "cleaner", "laundry", "dishwasher", "hand-wash", "sanitizing", "toothpaste", "mouth-rinse", "soap", "dispenser", "tray")):
+    if any(k in text for k in ("abode", "cleaner", "laundry", "dishwasher", "hand-wash", "sanitizing", "soap", "dispenser", "tray")):
         return "Товари для дому", "Home Care"
-    # 6. Догляд за собою
-    if any(k in text for k in ("skin", "cream", "serum", "cleanser", "toner", "lotion", "balm", "shampoo", "conditioner", "scrub", "mask", "stick", "deodorant", "ikise", "verage", "spa", "baby", "sunscreen", "ointment", "rub", "wash")):
+    # 6. Догляд за собою (включно з доглядом за порожниною рота: зубні пасти, ополіскувачі)
+    if any(k in text for k in ("toothpaste", "mouth-rinse", "mouthwash", "skin", "cream", "serum", "cleanser", "toner", "lotion", "balm", "shampoo", "conditioner", "scrub", "mask", "stick", "deodorant", "ikise", "verage", "spa", "baby", "sunscreen", "ointment", "rub", "wash")):
         return "Догляд за собою", "Personal Care"
     # 7. Суміші олій (як концентрати, так і ролери Touch на основі сумішей)
     if any(k in text for k in (
