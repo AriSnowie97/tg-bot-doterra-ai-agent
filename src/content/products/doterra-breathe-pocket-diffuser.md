@@ -1,6 +1,6 @@
 ![doTERRA Product](/images/products/doterra-breathe-pocket-diffuser.jpg)
 
-# Кишеньковий інгалятор dōTERRA Breathe® / Air® (Pocket Diffuser)
+# dōTERRA Breathe® / Air® Pocket Diffuser (Кишеньковий інгалятор)
 
 **Категорія:** Дифузори
 

@@ -16,6 +16,7 @@ doTERRA Bot — Мінімальний веб-сервер для перегля
 import html
 import os
 from pathlib import Path
+import unicodedata
 # Special
 import re
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -794,13 +795,34 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
     return articles
 
 
+_LEADING_BRAND_RE = re.compile(r"^doterra\s+", re.IGNORECASE)
+_SORT_SUBTITLE_SPLIT_RE = re.compile(r"\s*(?:—|--|\s-\s|\(|/)")
+
+
+def _article_sort_key(article: dict) -> tuple[int, str, str]:
+    """Чистий алфавітний ключ A–Z: ігнорує префікс doTERRA/dōTERRA, діакритику, регістр і спецсимволи."""
+    raw = (article.get("title") or article.get("slug") or "").replace("®", "").replace("™", "").replace("©", "")
+    # Нормалізуємо діакритику (dōTERRA -> doTERRA, Veráge -> Verage, abōde -> abode, Mālama -> Malama)
+    norm = "".join(
+        ch for ch in unicodedata.normalize("NFKD", raw)
+        if unicodedata.category(ch) != "Mn"
+    )
+    norm = norm.casefold().strip()
+    norm = re.sub(r"^[^\w]+", "", norm)
+    norm = _LEADING_BRAND_RE.sub("", norm).strip()
+    primary = _SORT_SUBTITLE_SPLIT_RE.split(norm, maxsplit=1)[0].strip()
+    primary = re.sub(r"[-|_]+", " ", primary)
+    primary = re.sub(r"\s+", " ", primary).strip()
+    full_norm = re.sub(r"\s+", " ", norm).strip()
+    return (0 if article.get("tag") == "Гайди" else 1, primary, full_norm)
+
+
 @app.get("/api/articles/{lang}")
 async def api_get_articles(lang: str, request: Request):
-    """Повертає список усіх статей з метаданими для Mini App."""
+    """Повертає список усіх статей з метаданими для Mini App (відсортовано строго за алфавітом A–Z)."""
     _validate_lang(lang)
     articles = _collect_articles(lang, _get_request_base_url(request))
-    # Сортуємо: спочатку гайди (якщо якісь залишились), потім інші за алфавітом
-    articles.sort(key=lambda a: (0 if a["tag"] == "Гайди" else 1, a["title"]))
+    articles.sort(key=_article_sort_key)
     return articles
 
 
@@ -819,7 +841,7 @@ async def api_get_whats_new(lang: str, request: Request):
     order_rank = {"holiday": 0, "returned": 1, "new": 2}
     static_updates = sorted(
         [a for a in updates if not a.get("updated_at")],
-        key=lambda a: (order_rank.get(a.get("update_type", ""), 3), a.get("title", "").lower()),
+        key=lambda a: (order_rank.get(a.get("update_type", ""), 3), _article_sort_key(a)[1]),
     )
     return static_updates + db_updates
 

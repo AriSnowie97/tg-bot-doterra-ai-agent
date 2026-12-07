@@ -1,6 +1,6 @@
 ![doTERRA Product](/images/products/doterra-on-guard-pocket-diffuser.jpg)
 
-# Кишеньковий інгалятор dōTERRA On Guard® (Pocket Diffuser)
+# dōTERRA On Guard® Pocket Diffuser (Кишеньковий інгалятор)
 
 **Категорія:** Дифузори
 

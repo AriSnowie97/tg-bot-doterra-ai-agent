@@ -1,6 +1,6 @@
 ![doTERRA Product](https://www.doterra.com/medias/15ml-lavender-30110001-600x900-us-2026.png?context=bWFzdGVyfHJvb3R8MzYxMDIyfGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyZ3dZaTlvT0dNdk16QTROREUzTkRNM01EUXdPVFF2TVRWdGJDMXNZWFpsYm1SbGNpMHpNREV4TURBd01TMDJNREI0T1RBd0xYVnpMVEl3TWpZdWNHNW58YzBlNjc3ZDEwZWY1MGMxYzE0MDNjYjQ3NGE4MzNjMzczMGExOWQ1ODRmODkxNmY0YTkxM2VhYzQ0YjcwYmVkZg)
 
-# Лаванда (Lavender)
+# Lavender (Лаванда)
 
 **Категорія:** Ефірні олії
 

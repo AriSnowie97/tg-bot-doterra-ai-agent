@@ -1,6 +1,6 @@
 ![doTERRA Product](https://www.doterra.com/medias/15ml-wild-orange-30170001-600x900-us.png?context=bWFzdGVyfHJvb3R8MzU3MDUxfGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyZ3pZUzlvTldNdk16QTRNVGczTmpjek1EWTNPREl2TVRWdGJDMTNhV3hrTFc5eVlXNW5aUzB6TURFM01EQXdNUzAyTURCNE9UQXdMWFZ6TG5CdVp3fDhkM2M2ZDc0N2JjYTU1MTAyZWZjMGM0NjI5M2JmZGVhYmRkZTFkMjM3NTk3NTNhZmI0Y2Q0NjA0ODk4ZTA3NTg)
 
-# Дика апельсин (Wild Orange)
+# Wild Orange (Дикий апельсин)
 
 **Категорія:** Ефірні олії
 

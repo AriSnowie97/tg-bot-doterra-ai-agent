@@ -1,6 +1,6 @@
 ![doTERRA Product](https://www.doterra.com/medias/15ml-lemon-30120001-600x900-us.png?context=bWFzdGVyfHJvb3R8MzUzOTU1fGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyaGxPUzlvT1RJdk16QTRNek14TlRRek9USXdPVFF2TVRWdGJDMXNaVzF2Ymkwek1ERXlNREF3TVMwMk1EQjRPVEF3TFhWekxuQnVad3w0NjE0ZGM0Y2JmZmExOTAxNmVlNjFhNjJhNTBlMzgyZDViYzYwYjVhYWQyZjNjZDhhYTkzMDljODczZTM4YTZm)
 
-# Лимон / Lemon
+# Lemon (Лимон)
 
 **Категорія:** Ефірні олії
 

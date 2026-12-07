@@ -1,6 +1,6 @@
 ![doTERRA Product](https://www.doterra.com/medias/mobile-clementine.jpg?context=bWFzdGVyfGltYWdlc3wxNDg3NzF8aW1hZ2UvanBlZ3xhVzFoWjJWekwyZzNOeTlvTUdVdk1UTTNNalEyTmpNNE5EQTNPVGd1YW5Cbnw0N2M2NzUxZDIyZTY1Nzg5MDA4N2YwOTY2ZmY5NGQyNWU0YjYxOWJmMmYwYTBjYjkwOGE0MzIyMDRiMDA5NTdh)
 
-# Клементин (Clementine)
+# Clementine (Клементин)
 
 **Категорія:** Ефірні олії
 

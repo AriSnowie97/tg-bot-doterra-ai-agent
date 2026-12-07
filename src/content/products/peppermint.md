@@ -1,6 +1,6 @@
 ![doTERRA Product](https://www.doterra.com/medias/15ml-peppermint-30190001-600x900-us-2026.png?context=bWFzdGVyfHJvb3R8MzU4MzQzfGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyZ3pZUzlvT0RVdk16QTROREUzTkRNMU1EYzBPRFl2TVRWdGJDMXdaWEJ3WlhKdGFXNTBMVE13TVRrd01EQXhMVFl3TUhnNU1EQXRkWE10TWpBeU5pNXdibWN8YzA2YWI1ZmUyZGE4ZThiNmE3ZGM3MjM1ZDMzOTExMjdmOWQ2N2Y2Mzg4ZTNiYzNjN2ZjNmI1ZTE2YzJmZWIzMw)
 
-# М'ята перцева -- Peppermint
+# Peppermint (М'ята перцева)
 
 **Категорія:** Ефірні олії
 

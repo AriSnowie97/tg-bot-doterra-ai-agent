@@ -1,6 +1,6 @@
 ![doTERRA Product](https://www.doterra.com/medias/15ml-frankincense-30070001-600x900-us.png?context=bWFzdGVyfHJvb3R8Mzc0MzQ4fGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyaGxZeTlvT0dZdk16QTRNek14TlRRME5UYzJNekF2TVRWdGJDMW1jbUZ1YTJsdVkyVnVjMlV0TXpBd056QXdNREV0TmpBd2VEa3dNQzExY3k1d2JtY3wwNjNiMzU4NWQyYTYzMmJlMDRlM2ZlZGM3ZDc2YWIyZmVkNTE4ZWUzOTVlMTkzODhhZDA0ZGUwODU3NDM2Y2I3)
 
-# Ладан - Frankincense
+# Frankincense (Ладан)
 
 **Категорія:** Ефірні олії
 

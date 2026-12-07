@@ -328,5 +328,48 @@ class TestContentLinks:
         assert "doterra-supermint.jpg" in ua_articles["doterra-supermint"]["image"]
         assert "15 мл" in ua_articles["doterra-supermint"]["title"]
 
+        # Алфавітне сортування A–Z (ігнорує doTERRA/dōTERRA, ™/®, діакритику): концентрат і Touch стоять поруч
+        from src.web.app import _article_sort_key
+
+        sorted_eo = sorted([a for a in ua_articles.values() if a["tag"] == "Ефірні олії"], key=_article_sort_key)
+        eo_slugs = [a["slug"] for a in sorted_eo]
+        for base_s, touch_s in (
+            ("copaiba", "copaiba-touch"),
+            ("frankincense", "frankincense-touch"),
+            ("helichrysum", "helichrysum-touch"),
+            ("jasmine", "jasmine-touch"),
+            ("lavender", "lavender-touch"),
+            ("myrrh", "myrrh-touch"),
+            ("oregano", "doterra-oregano-touch"),
+            ("peppermint", "peppermint-touch"),
+            ("rose", "rose-touch"),
+            ("tea-tree", "tea-tree-touch"),
+            ("vetiver", "vetiver-touch"),
+        ):
+            assert eo_slugs.index(touch_s) == eo_slugs.index(base_s) + 1, f"{base_s} і {touch_s} мають стояти поруч"
+        assert eo_slugs.index("iliahi-hawaiian-sandalwood") > eo_slugs.index("hinoki")
+
+        sorted_blends = sorted([a for a in ua_articles.values() if a["tag"] == "Суміші олій"], key=_article_sort_key)
+        bl_slugs = [a["slug"] for a in sorted_blends]
+        for base_s, touch_s in (
+            ("doterra-balance-fixed", "doterra-balance-touch"),
+            ("doterra-breathe", "doterra-breathe-touch"),
+            ("doterra-cheer", "doterra-cheer-touch"),
+            ("doterra-console", "doterra-console-touch"),
+            ("deep-blue", "deep-blue-touch"),
+            ("digestzen", "digestzen-touch"),
+            ("doterra-forgive", "doterra-forgive-touch"),
+            ("doterra-motivate", "doterra-motivate-touch"),
+            ("on-guard", "doterra-on-guard-touch"),
+            ("doterra-passion", "doterra-passion-touch"),
+            ("doterra-peace", "doterra-peace-touch"),
+            ("doterra-supermint", "doterra-supermint-touch"),
+        ):
+            assert bl_slugs.index(touch_s) == bl_slugs.index(base_s) + 1, f"{base_s} і {touch_s} мають стояти поруч"
+
+        sorted_diff = sorted([a for a in ua_articles.values() if a["tag"] == "Дифузори"], key=_article_sort_key)
+        diff_slugs = [a["slug"] for a in sorted_diff]
+        assert diff_slugs.index("lumist-silver-diffuser-holiday-joy-kit") < diff_slugs.index("myst-diffuser-and-malama") < diff_slugs.index("owl-diffuser-calmer-restful-blend")
+
         assert "accessories" not in en_articles
 

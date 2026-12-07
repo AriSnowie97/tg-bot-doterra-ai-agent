@@ -1,6 +1,6 @@
 ![doTERRA Product](/images/products/intune-pocket-diffuser.jpg)
 
-# Кишеньковий інгалятор InTune® (Pocket Diffuser)
+# InTune® Pocket Diffuser (Кишеньковий інгалятор)
 
 **Категорія:** Дифузори
 

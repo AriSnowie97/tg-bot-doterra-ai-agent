@@ -1,6 +1,6 @@
 ![doTERRA Product](https://www.doterra.com/medias/15ml-tea-tree-60208340-600x900-us.png?context=bWFzdGVyfHJvb3R8MzUzMTE2fGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyaGpOeTlvWXprdk16QTRNVGczTmpVeE5EUXdPVFF2TVRWdGJDMTBaV0V0ZEhKbFpTMDJNREl3T0RNME1DMDJNREI0T1RBd0xYVnpMbkJ1Wnd8YmQ3Nzg5ZTUxOTYzZmJjMDU5NTBhOTBjZjZiNWFjNGUyZmJlNGQ0Nzk3MDY5NjIzZDNhZGU3MmZhYjlhOGZiZg)
 
-# Чайне дерево (Мелалеука) — Tea Tree (Melaleuca)
+# Tea Tree (Чайне дерево / Мелалеука)
 
 **Категорія:** Ефірні олії
 
