@@ -29,7 +29,9 @@ from src.content.sanitizer import strip_commercial_and_sku_info
 from src.safety import redact
 
 from .markets import (
+    ALLOWED_DISPLAY_MARKETS,
     GLOBAL_MARKETS,
+    TARGET_MARKETS,
     MarketConfig,
     parse_product_page,
     resolve_live_product_image,
@@ -73,15 +75,19 @@ CANONICAL_CATEGORIES: dict[str, str] = {
 def infer_category(slug: str, title: str, url: str = "") -> tuple[str, str]:
     """Визначає канонічну категорію (UA, EN) за назвою/слагом продукту."""
     text = f"{slug} {title} {url}".lower()
+    # 1. Спочатку сезонні та святкові колекції
+    if any(k in text for k in ("holiday", "christmas", "winterberry", "yule", "hygge", "endless-summer", "limited")):
+        return "Сезонна колекція", "Seasonal Collection"
+    # 2. Набори (включно з наборами дифузор+олія та Touch-наборами) — до одиночних дифузорів і ролерів
+    if any(k in text for k in ("kit", "collection", "bundle", "pack", "trio", "combo")) or re.search(r"\bset\b|-set\b", text):
+        return "Набори", "Kits & Collections"
+    # 3. Окремі дифузори
     if any(k in text for k in ("diffuser", "humidifier")):
         return "Дифузори", "Diffusers"
+    # 4. Окремі ролери (Touch)
     if any(k in text for k in ("touch", "roll-on", "roller")):
         return "Ролери (Touch)", "Roll-ons (Touch)"
-    if any(k in text for k in ("holiday", "christmas", "winterberry", "yule", "endless-summer", "limited")):
-        return "Сезонна колекція", "Seasonal Collection"
-    if any(k in text for k in ("kit", "collection", "bundle", "pack", "trio", "combo")):
-        return "Набори", "Kits & Collections"
-    if any(k in text for k in ("capsule", "softgel", "supplement", "vitamin", "probiotic", "complex", "beadlet", "chewable", "gum", "protein", "greens", "omega", "vmg", "metapwr", "terrazyme", "llv", "pb-assist", "pb-restore", "enzyme", "mineral", "phossil", "shake", "proterra", "фермент", "мінерал", "шейк")):
+    if any(k in text for k in ("capsule", "softgel", "supplement", "vitamin", "probiotic", "complex", "beadlet", "chewable", "gum", "protein", "greens", "omega", "vmg", "metapwr", "terrazyme", "llv", "pb-assist", "pb-restore", "enzyme", "mineral", "phossil", "shake", "proterra", "drops", "фермент", "мінерал", "шейк", "льодяник")):
         return "БАДи", "Supplements"
     if any(k in text for k in ("abode", "cleaner", "laundry", "dishwasher", "hand-wash", "sanitizing", "toothpaste", "mouth-rinse", "soap", "dispenser", "tray")):
         return "Товари для дому", "Home Care"
@@ -693,7 +699,7 @@ def _extract_short(md_text: str) -> str:
 
 
 async def run_catalog_sync(
-    markets: tuple[MarketConfig, ...] | list[MarketConfig] = GLOBAL_MARKETS,
+    markets: tuple[MarketConfig, ...] | list[MarketConfig] = TARGET_MARKETS,
     *,
     write_files: bool = False,
     save_db: bool = True,
@@ -890,9 +896,11 @@ async def run_catalog_sync(
         report["translated"] = []
         report["images_fixed"] = []
 
-    # 3.6. Автоматична перевірка на дублікати: доповнення унікальної інфи + видалення дублів
-    dedup_summary: dict = {"merged": [], "removed": []}
+    # 3.6. Очищення нецільових екзотичних ринків (MX/JP/KR/ZA/BR/SG/IL/AU/NZ) + дедуплікація
+    dedup_summary: dict = {"merged": [], "removed": [], "pruned_markets": []}
     if save_db:
+        pruned = await asyncio.to_thread(prune_non_target_market_overrides, dry_run)
+        dedup_summary["pruned_markets"].extend(pruned)
         dyn_dedup = await asyncio.to_thread(deduplicate_dynamic_overrides, dry_run)
         dedup_summary["merged"].extend(dyn_dedup.get("merged", []))
         dedup_summary["removed"].extend(dyn_dedup.get("removed", []))
@@ -1116,6 +1124,27 @@ def backfill_missing_images(limit: int = 15) -> list[str]:
             print(f"[catalog_sync] 📸 Автопідібрано робоче фото: {ov_slug} -> {found_img}")
 
     return fixed_slugs
+
+
+def prune_non_target_market_overrides(dry_run: bool = False) -> list[str]:
+    """Прибирає з БД динамічні товари, які є ЛИШЕ на нецільових екзотичних ринках (MX, JP, KR, ZA, BR, SG, IL, AU, NZ)."""
+    from .store import get_catalog_overrides
+
+    active_ov, _ = get_catalog_overrides(force_refresh=True)
+    pruned: list[str] = []
+
+    for ov in active_ov:
+        ov_slug = ov["slug"]
+        markets = [str(m).upper() for m in (ov.get("markets") or []) if m]
+        # Пропускаємо службові трекінг-рядки без ринків і товари, присутні на цільових ринках (US/EU/UK/PL/DE/FR/IT/ES/CA/UA)
+        if not markets or (set(markets) & ALLOWED_DISPLAY_MARKETS):
+            continue
+        pruned.append(ov_slug)
+        if not dry_run:
+            delete_catalog_override(ov_slug)
+            print(f"[catalog_sync] 🧹 Прибрано товар нецільового ринку {markets}: {ov_slug}")
+
+    return pruned
 
 
 def _pick_primary_static_item(group: list[dict]) -> dict:

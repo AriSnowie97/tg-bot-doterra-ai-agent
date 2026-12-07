@@ -2,7 +2,7 @@
 
 # Red Lumist™ Diffuser + Holiday Joy® Set (Holiday 2026)
 
-**Категорія:** Дифузори
+**Категорія:** Сезонна колекція
 
 **Тип:** Новорічний подарунковий набір: безводний дифузор Red Lumist™ + суміш Holiday Joy® 15 мл (Holiday 2026)
 

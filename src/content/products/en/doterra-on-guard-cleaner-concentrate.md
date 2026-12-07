@@ -2,7 +2,7 @@
 
 # dōTERRA On Guard® Cleaner Concentrate
 
-**Category:** Essential Oils
+**Category:** Home Care
 
 **Type:** Cleaner Concentrate
 

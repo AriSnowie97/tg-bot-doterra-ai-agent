@@ -2,7 +2,7 @@
 
 # AromaTouch® Technique Training Kit
 
-**Category:** Roll-ons (Touch)
+**Category:** Kits & Collections
 
 **Type:** Massage Training Kit
 

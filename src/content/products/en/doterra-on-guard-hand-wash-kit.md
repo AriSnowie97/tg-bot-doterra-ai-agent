@@ -2,7 +2,7 @@
 
 # dōTERRA On Guard® Hand Wash Kit
 
-**Category:** Seasonal Collection
+**Category:** Home Care
 
 **Type:** Hand Wash Kit (seasonal)
 

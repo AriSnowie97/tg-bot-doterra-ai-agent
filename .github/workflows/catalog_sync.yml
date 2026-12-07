@@ -11,7 +11,7 @@ on:
         required: false
         default: "15"
       markets:
-        description: "Ринки через кому (порожньо = усі 18 ринків)"
+        description: "Ринки через кому (порожньо = цільові ринки US,EU,UK,PL,DE,FR,IT,ES,CA)"
         required: false
         default: ""
 
@@ -66,9 +66,9 @@ jobs:
           commit-message: "chore(catalog): auto-sync new/archived doTERRA global products"
           branch: "chore/auto-catalog-sync"
           delete-branch: true
-          title: "🌍 Автооновлення каталогу doTERRA (глобальні ринки)"
+          title: "🌍 Автооновлення каталогу doTERRA (Європа та США)"
           body: |
-            Автоматична щотижнева звірка каталогу з 18 офіційними ринками `doterra.com`.
+            Автоматична щотижнева звірка каталогу з офіційними цільовими ринками `doterra.com` (Європа, США, Канада).
 
             - Нові продукти оформлено за стандартом UA + EN (з офіційними `og:image`).
             - Продукти, зниклі з усіх здорових ринків 3 перевірки поспіль, архівовано (із захистом від масового видалення).

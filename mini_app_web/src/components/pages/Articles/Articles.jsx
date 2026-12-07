@@ -4,7 +4,28 @@ import { useLang } from "../../../contexts/LangContext";
 import styles from "./Articles.module.css";
 import { Article } from "./components/Article";
 import { get_articles } from "../../../api/articles";
-import { ArticlesSvg, SunSvg, ChatSvg, GlobeSvg, ContactsSvg } from "../../../assets/icons";
+import { ArticlesSvg, GlobeSvg, ContactsSvg } from "../../../assets/icons";
+
+const CATEGORY_ORDER = [
+    "Ефірні олії",
+    "Суміші олій",
+    "Ролери (Touch)",
+    "Дифузори",
+    "Набори",
+    "Сезонна колекція",
+    "БАДи",
+    "Догляд за собою",
+    "Товари для дому",
+    "Essential Oils",
+    "Oil Blends",
+    "Roll-ons (Touch)",
+    "Diffusers",
+    "Kits & Collections",
+    "Seasonal Collection",
+    "Supplements",
+    "Personal Care",
+    "Home Care",
+];
 
 
 const Articles = () => {
@@ -16,7 +37,6 @@ const Articles = () => {
     const { t, lang } = useLang();
     const SECTION_DATA = {
         "products": { icon: ArticlesSvg },
-        "symphony_of_the_cells": { icon: SunSvg },
         "kits": { icon: GlobeSvg },
         "docs": { icon: ContactsSvg }
     };
@@ -66,15 +86,36 @@ const Articles = () => {
         };
     }, [lang]);
 
+    const visibleSections = useMemo(() => {
+        return Object.keys(SECTION_DATA).filter(
+            (key) => articlesList.some((a) => a.section === key)
+        );
+    }, [articlesList]);
+
+    // Якщо у бібліотеці лише один розділ («Продукти»), відкриваємо його одразу без зайвого кліку
+    useEffect(() => {
+        if (!loading && activeSection === null && visibleSections.length === 1) {
+            setActiveSection(visibleSections[0]);
+        }
+    }, [loading, activeSection, visibleSections]);
+
     const sectionArticles = useMemo(() => {
         if (!activeSection) return [];
         return articlesList.filter(a => a.section === activeSection);
     }, [articlesList, activeSection]);
 
-    // Отримуємо унікальні категорії
+    // Отримуємо унікальні категорії у логічному порядку
     const categories = useMemo(() => {
-        const tags = new Set(sectionArticles.map(a => a.tag).filter(Boolean));
-        return ["Усі", ...Array.from(tags).sort()];
+        const tags = Array.from(new Set(sectionArticles.map(a => a.tag).filter(Boolean)));
+        tags.sort((a, b) => {
+            const ia = CATEGORY_ORDER.indexOf(a);
+            const ib = CATEGORY_ORDER.indexOf(b);
+            if (ia !== -1 && ib !== -1) return ia - ib;
+            if (ia !== -1) return -1;
+            if (ib !== -1) return 1;
+            return a.localeCompare(b);
+        });
+        return ["Усі", ...tags];
     }, [sectionArticles]);
 
     // Фільтруємо за категорією та пошуком
@@ -129,9 +170,13 @@ const Articles = () => {
 
     return (
         <div className={styles.wrapper}>
-            <button className={styles.backBtn} onClick={() => setActiveSection(null)}>
-                {t("articles_back")}
-            </button>
+            {visibleSections.length > 1 ? (
+                <button className={styles.backBtn} onClick={() => setActiveSection(null)}>
+                    {t("articles_back")}
+                </button>
+            ) : (
+                <h1 className={styles.pageTitle}>{t("articles")}</h1>
+            )}
             <input
                 className={styles.input}
                 type="text"

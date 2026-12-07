@@ -2,7 +2,7 @@
 
 # dōTERRA On Guard® Protecting Throat Drops
 
-**Category:** Essential Oils
+**Category:** Supplements
 
 **Type:** Throat drops
 

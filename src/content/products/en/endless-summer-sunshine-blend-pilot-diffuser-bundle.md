@@ -2,7 +2,7 @@
 
 # Endless Summer Sunshine Blend + Pilot® Diffuser Bundle
 
-**Category:** Diffusers
+**Category:** Seasonal Collection
 
 **Type:** Set with portable diffuser (limited summer edition)
 

@@ -2,7 +2,7 @@
 
 # AromaTouch® Technique Refill Kit
 
-**Category:** Roll-ons (Touch)
+**Category:** Kits & Collections
 
 **Type:** Refill Kit
 

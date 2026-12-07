@@ -178,6 +178,58 @@ def test_collect_articles_exact_local_images_and_no_wrong_category_fallbacks():
         assert by_slug["brand-new-unknown-product-xyz"]["image"] == ""
 
 
+def test_collect_articles_filters_out_non_target_markets_and_normalizes_categories():
+    from src.web.app import _collect_articles
+
+    mock_overrides = [
+        {
+            "slug": "koala-diffuser-mx-only",
+            "title_ua": "Дифузор Коала (MX)",
+            "md_ua": "# Дифузор Коала\n\n**Категорія:** Дифузори",
+            "category_ua": "Дифузори",
+            "markets": ["MX"],
+            "change_type": "new",
+        },
+        {
+            "slug": "phossil-mineral-jp-only",
+            "title_ua": "PHOSSIL Мінерали (JP)",
+            "md_ua": "# PHOSSIL Мінерали\n\n**Категорія:** БАДи",
+            "category_ua": "БАДи",
+            "markets": ["JP", "KR"],
+            "change_type": "new",
+        },
+        {
+            "slug": "myst-diffuser-za-only",
+            "title_ua": "Дифузор Myst (ZA)",
+            "md_ua": "# Дифузор Myst\n\n**Категорія:** Дифузори",
+            "category_ua": "Дифузори",
+            "markets": ["ZA"],
+            "change_type": "new",
+        },
+        {
+            "slug": "europe-winter-diffuser-bundle",
+            "title_ua": "Зимовий набір із дифузором EU",
+            "md_ua": "# Зимовий набір із дифузором EU\n\n**Категорія:** Дифузори",
+            "category_ua": "Дифузори",
+            "markets": ["EU", "PL", "MX", "JP"],
+            "change_type": "new",
+        },
+    ]
+
+    with patch("src.web.app.get_catalog_overrides", return_value=(mock_overrides, set())):
+        articles = _collect_articles("ua", "http://localhost")
+        by_slug = {a["slug"]: a for a in articles}
+
+        assert "koala-diffuser-mx-only" not in by_slug
+        assert "phossil-mineral-jp-only" not in by_slug
+        assert "myst-diffuser-za-only" not in by_slug
+        assert "europe-winter-diffuser-bundle" in by_slug
+        # Бейджі екзотичних ринків вирізано, залишено лише цільові EU/PL
+        assert by_slug["europe-winter-diffuser-bundle"]["markets"] == ["EU", "PL"]
+        # Набір із дифузором перенесено з «Дифузори» в «Набори»
+        assert by_slug["europe-winter-diffuser-bundle"]["tag"] == "Набори"
+
+
 def test_fix_ua_typos_in_product_titles():
     from src.web.app import _fix_ua_typos
 

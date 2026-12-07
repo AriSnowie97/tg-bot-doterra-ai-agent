@@ -2,7 +2,7 @@
 
 # Lumist™ Silver Diffuser + Holiday Joy Kit
 
-**Category:** Diffusers
+**Category:** Seasonal Collection
 
 **Type:** Kit with Diffuser (seasonal)
 

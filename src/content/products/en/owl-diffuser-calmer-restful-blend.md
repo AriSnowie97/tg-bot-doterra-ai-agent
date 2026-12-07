@@ -2,7 +2,7 @@
 
 # Owl Diffuser + Calmer® Restful Blend
 
-**Category:** Diffusers
+**Category:** Seasonal Collection
 
 **Type:** Diffuser Set (seasonal)
 

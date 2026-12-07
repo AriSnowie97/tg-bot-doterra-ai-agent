@@ -2,7 +2,7 @@
 
 # dōTERRA Emotional Aromatherapy® System / Touch Kit
 
-**Category:** Roll-ons (Touch)
+**Category:** Kits & Collections
 
 **Type:** Emotional Blends Kit
 

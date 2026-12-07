@@ -227,3 +227,52 @@ class TestContentLinks:
             assert "31100001" not in c.content
             assert "Артикул" not in c.content
             assert "SKU" not in c.content
+
+    def test_symphony_of_the_cells_hidden_from_miniapp_library(self):
+        """Симфонія клітин не повинна відображатися у бібліотеці Mini App (залишається лише для RAG Ароми)."""
+        from unittest.mock import patch
+        from src.web.app import DIRECTORIES_TO_SEARCH, _collect_articles
+
+        assert "symphony_of_the_cells" not in DIRECTORIES_TO_SEARCH
+
+        with patch("src.web.app.get_catalog_overrides", return_value=([], set())):
+            for lang in ("ua", "en"):
+                articles = _collect_articles(lang, "http://localhost")
+                assert not any(a["section"] == "symphony_of_the_cells" for a in articles)
+                assert not any(a["tag"] in ("Інше", "Other") for a in articles)
+
+    def test_all_static_products_have_canonical_matching_categories(self):
+        """Усі продукти UA та EN мають лише 9 канонічних категорій без розбіжностей і без наборів у Дифузорах."""
+        from unittest.mock import patch
+        from src.catalog_sync.service import CANONICAL_CATEGORIES
+        from src.web.app import _collect_articles
+
+        valid_ua = set(CANONICAL_CATEGORIES.keys())
+        valid_en = set(CANONICAL_CATEGORIES.values())
+
+        with patch("src.web.app.get_catalog_overrides", return_value=([], set())):
+            ua_articles = {a["slug"]: a for a in _collect_articles("ua", "http://localhost") if a["section"] == "products"}
+            en_articles = {a["slug"]: a for a in _collect_articles("en", "http://localhost") if a["section"] == "products"}
+
+        bad_ua = [(s, a["tag"]) for s, a in ua_articles.items() if a["tag"] not in valid_ua]
+        bad_en = [(s, a["tag"]) for s, a in en_articles.items() if a["tag"] not in valid_en]
+        assert not bad_ua, f"Неканонічні UA категорії: {bad_ua}"
+        assert not bad_en, f"Неканонічні EN категорії: {bad_en}"
+
+        mismatches = []
+        for slug, ua_item in ua_articles.items():
+            if slug in en_articles:
+                expected_en = CANONICAL_CATEGORIES[ua_item["tag"]]
+                actual_en = en_articles[slug]["tag"]
+                if actual_en != expected_en:
+                    mismatches.append((slug, ua_item["tag"], actual_en, expected_en))
+        assert not mismatches, f"Розбіжності категорій UA vs EN: {mismatches}"
+
+        # У категорії «Дифузори» лише окремі дифузори (без наборів/комплектів)
+        diffuser_slugs = {s for s, a in ua_articles.items() if a["tag"] == "Дифузори"}
+        for s in diffuser_slugs:
+            assert not any(k in s for k in ("kit", "set", "bundle", "holiday", "calmer")), (
+                f"Набір/комплект не має бути в категорії Дифузори: {s}"
+            )
+        assert "accessories" not in en_articles
+

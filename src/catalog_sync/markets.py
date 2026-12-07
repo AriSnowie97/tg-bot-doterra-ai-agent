@@ -42,6 +42,17 @@ GLOBAL_MARKETS: tuple[MarketConfig, ...] = (
     MarketConfig("MX", "Mexico", "/MX/es_MX"),
 )
 
+# Цільові ринки для клієнтів України, Європи та Північної Америки.
+# Екзотичні регіональні ринки (MX, JP, KR, ZA, BR, SG, IL, AU, NZ) виключені,
+# щоб не засмічувати бібліотеку Mini App сторонніми регіональними позиціями.
+TARGET_MARKET_CODES: frozenset[str] = frozenset({
+    "US", "EU", "UK", "PL", "DE", "FR", "IT", "ES", "CA",
+})
+ALLOWED_DISPLAY_MARKETS: frozenset[str] = TARGET_MARKET_CODES | {"UA"}
+TARGET_MARKETS: tuple[MarketConfig, ...] = tuple(
+    m for m in GLOBAL_MARKETS if m.code in TARGET_MARKET_CODES
+)
+
 # Стандартні розділи каталогу doTERRA для виявлення новинок, святкових і лімітованих пропозицій
 LISTING_PATHS: tuple[str, ...] = (
     "/pl/new-products",

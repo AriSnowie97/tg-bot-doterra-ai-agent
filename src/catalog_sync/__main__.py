@@ -14,7 +14,7 @@ import json
 
 from dotenv import load_dotenv
 
-from .markets import GLOBAL_MARKETS
+from .markets import GLOBAL_MARKETS, TARGET_MARKETS
 from .service import (
     deduplicate_dynamic_overrides,
     deduplicate_static_products,
@@ -31,7 +31,7 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true", help="Лише перевірка без внесення змін")
     parser.add_argument("--dedup-only", action="store_true", help="Лише перевірка на дублікати (об'єднання інформації + видалення дублів)")
     parser.add_argument("--max-new", type=int, default=15, help="Максимум нових карток за один прогон")
-    parser.add_argument("--markets", default="", help="Список кодів ринків через кому (напр. US,EU,UK). Порожньо = усі 18")
+    parser.add_argument("--markets", default="", help="Список кодів ринків через кому (напр. US,EU,UK). Порожньо = цільові ринки Європи та США/Канади")
     parser.add_argument("--json-out", default="", help="Зберегти JSON-звіт у файл")
     args = parser.parse_args()
 
@@ -47,7 +47,7 @@ def main() -> None:
                 json.dump(report, f, ensure_ascii=False, indent=2)
         return
 
-    selected = GLOBAL_MARKETS
+    selected = TARGET_MARKETS
     if args.markets.strip():
         wanted = {c.strip().upper() for c in args.markets.split(",") if c.strip()}
         selected = tuple(m for m in GLOBAL_MARKETS if m.code in wanted)

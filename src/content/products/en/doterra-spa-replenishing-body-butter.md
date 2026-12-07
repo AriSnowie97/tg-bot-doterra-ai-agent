@@ -2,7 +2,7 @@
 
 # dōTERRA spa Replenishing Body Butter
 
-**Category:** Essential Oils
+**Category:** Personal Care
 
 **Type:** Body Butter
 

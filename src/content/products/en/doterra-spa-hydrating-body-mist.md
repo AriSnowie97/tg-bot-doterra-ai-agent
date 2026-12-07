@@ -2,7 +2,7 @@
 
 # dōTERRA spa Hydrating Body Mist
 
-**Category:** Essential Oils
+**Category:** Personal Care
 
 **Type:** Body mist
 

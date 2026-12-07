@@ -2,7 +2,7 @@
 
 # dōTERRA spa Exfoliating Body Scrub
 
-**Category:** Essential Oils
+**Category:** Personal Care
 
 **Type:** Body scrub
 

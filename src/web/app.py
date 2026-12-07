@@ -316,6 +316,11 @@ def _get_article_metadata(lang: str, md_path: Path, base_url: str = "", section_
             elif ">" in category:
                 category = category.split(">")[0].strip()
             break
+
+    if category == "Essential Oil Blends":
+        category = "Oil Blends"
+    elif category == "Roll-Ons (Touch)":
+        category = "Roll-ons (Touch)"
     
     if category == LANG[lang]["other"]:
         if section_name == "books":
@@ -362,7 +367,6 @@ CONTENT_DIR = Path(__file__).parent.parent / "content"
 DIRECTORIES_TO_SEARCH = [
     "docs",
     "products",
-    "symphony_of_the_cells",
     "kits",
     "books"
 ]
@@ -586,6 +590,7 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
     if not CONTENT_DIR.exists():
         return []
 
+    from src.catalog_sync.markets import ALLOWED_DISPLAY_MARKETS
     from src.catalog_sync.service import (
         KNOWN_PRODUCT_IMAGES,
         _canonical_alias,
@@ -652,25 +657,34 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
                     or override_by_slug.get(_compact_alias(item_slug))
                 )
                 if ov:
-                    ov_type = ov.get("change_type")
-                    has_ov_card = bool(ov.get("md_ua") or ov.get("md_en"))
-                    # Порожні рядки трекінгу missing_streak (change_type='track' або без md) НЕ є новинками!
-                    if ov_type == "returned":
-                        meta["update_type"] = "returned"
-                        if ov.get("markets"):
-                            meta["markets"] = ov["markets"]
-                        if ov.get("updated_at"):
-                            meta["updated_at"] = ov["updated_at"]
-                    elif ov_type in ("new", "holiday") and has_ov_card:
-                        meta["update_type"] = ov_type
-                        if ov.get("markets"):
-                            meta["markets"] = ov["markets"]
-                        if ov.get("updated_at"):
-                            meta["updated_at"] = ov["updated_at"]
+                    raw_ov_markets = [str(m).upper() for m in (ov.get("markets") or []) if m]
+                    allowed_ov_markets = [m for m in raw_ov_markets if m in ALLOWED_DISPLAY_MARKETS]
+                    if not (raw_ov_markets and not allowed_ov_markets):
+                        ov_type = ov.get("change_type")
+                        has_ov_card = bool(ov.get("md_ua") or ov.get("md_en"))
+                        # Порожні рядки трекінгу missing_streak (change_type='track' або без md) НЕ є новинками!
+                        if ov_type == "returned":
+                            meta["update_type"] = "returned"
+                            if allowed_ov_markets:
+                                meta["markets"] = allowed_ov_markets
+                            if ov.get("updated_at"):
+                                meta["updated_at"] = ov["updated_at"]
+                        elif ov_type in ("new", "holiday") and has_ov_card:
+                            meta["update_type"] = ov_type
+                            if allowed_ov_markets:
+                                meta["markets"] = allowed_ov_markets
+                            if ov.get("updated_at"):
+                                meta["updated_at"] = ov["updated_at"]
                 articles.append(meta)
 
     # Додаємо динамічні новинки та повернення з PostgreSQL (catalog_overrides)
     for ov in active_overrides:
+        raw_ov_markets = [str(m).upper() for m in (ov.get("markets") or []) if m]
+        allowed_ov_markets = [m for m in raw_ov_markets if m in ALLOWED_DISPLAY_MARKETS]
+        # Показуємо лише релевантні ринки (Європа, США, Канада, Україна) — без MX/JP/KR/ZA/BR/SG/IL/AU/NZ
+        if raw_ov_markets and not allowed_ov_markets:
+            continue
+
         ov_slug = ov["slug"]
         raw_title = (ov.get("title_en") or ov.get("title_ua") or ov_slug) if lang == "en" else (ov.get("title_ua") or ov.get("title_en") or ov_slug)
         md_for_lang = (ov.get("md_en") or "") if lang == "en" else (ov.get("md_ua") or "")
@@ -705,9 +719,17 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
         if lang == "ua":
             short = _fix_ua_typos(short)
         tag = (ov.get("category_en") or "Essential Oils") if lang == "en" else (ov.get("category_ua") or "Ефірні олії")
-        if tag in ("Ефірні олії", "Essential Oils"):
+        if tag == "Essential Oil Blends":
+            tag = "Oil Blends"
+        elif tag == "Roll-Ons (Touch)":
+            tag = "Roll-ons (Touch)"
+        if tag in ("Ефірні олії", "Essential Oils", "Інше", "Other"):
             inferred_ua, inferred_en = infer_category(ov_slug, title)
             tag = inferred_en if lang == "en" else inferred_ua
+        elif tag in ("Дифузори", "Diffusers", "Ролери (Touch)", "Roll-ons (Touch)"):
+            inferred_ua, inferred_en = infer_category(ov_slug, title)
+            if inferred_ua in ("Сезонна колекція", "Набори"):
+                tag = inferred_en if lang == "en" else inferred_ua
         ov_type = ov.get("change_type") if ov.get("change_type") in ("new", "holiday", "returned") else "new"
         local_img = IMAGES_DIR / "products" / f"{ov_slug}.jpg"
         local_canon_img = IMAGES_DIR / "products" / f"{canon_slug}.jpg"
@@ -742,7 +764,7 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
             "image": ov_image,
             "section": "products",
             "update_type": ov_type,
-            "markets": ov.get("markets") or [],
+            "markets": allowed_ov_markets,
             "updated_at": ov.get("updated_at") or "",
         })
 

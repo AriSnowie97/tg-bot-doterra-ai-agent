@@ -2,7 +2,7 @@
 
 # dōTERRA Hygge® — Cozy Blend (15 mL)
 
-**Category:** Essential Oil Blends
+**Category:** Seasonal Collection
 
 **Type:** Seasonal winter essential oil blend (15 mL, US & EU)
 

@@ -47,11 +47,6 @@
             "description": "Safety, Emotions map, Modern Essentials, Azbuka & Aromalogy"
         },
 
-        "symphony_of_the_cells": {
-            "name": "A symphony of cells",
-            "description": "Essential oil application protocols"
-        },
-
         "kits": {
             "name": "Sets",
             "description": "Starter and gift sets"
@@ -90,7 +85,7 @@
     "nav_contacts": "Contacts",
 
     "whats_new_title": "New & Returning",
-    "whats_new_subtitle": "New releases and products returning to global doTERRA markets",
+    "whats_new_subtitle": "New releases and products returning to doTERRA Europe & US markets",
     "whats_new_filter_all": "All",
     "whats_new_filter_holiday": "Holiday",
     "whats_new_filter_new": "New",
@@ -99,7 +94,7 @@
     "whats_new_badge_new": "New",
     "whats_new_badge_returned": "Back",
     "whats_new_search_placeholder": "Search new & returning products...",
-    "whats_new_empty_returned": "No recently returned products yet. As soon as an archived product returns to any global doTERRA market, it will automatically appear here.",
+    "whats_new_empty_returned": "No recently returned products yet. As soon as an archived product returns to doTERRA Europe or US markets, it will automatically appear here.",
     "refresh_btn": "Refresh",
     "refreshing_btn": "Updating...",
     "updated_at_label": "Updated at"

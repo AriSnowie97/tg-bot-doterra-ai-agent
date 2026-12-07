@@ -47,11 +47,6 @@
             "description": "Безпека, емоційна карта, Modern Essentials, Абетка та Аромалогія"
         },
 
-        "symphony_of_the_cells": {
-            "name": "Симфонія клітин",
-            "description": "Протоколи нанесення ефірних олій"
-        },
-
         "kits": {
             "name": "Набори",
             "description": "Стартові та подарункові набори"
@@ -90,7 +85,7 @@
     "nav_contacts": "Контакти",
 
     "whats_new_title": "Новинки та повернення",
-    "whats_new_subtitle": "Нові релізи та продукти, які повернулися на ринки doTERRA у світі",
+    "whats_new_subtitle": "Нові релізи та продукти, які повернулися на ринки doTERRA в Європі та США",
     "whats_new_filter_all": "Усі",
     "whats_new_filter_holiday": "Новорічні",
     "whats_new_filter_new": "Новинки",
@@ -99,7 +94,7 @@
     "whats_new_badge_new": "Новинка",
     "whats_new_badge_returned": "Повернулося",
     "whats_new_search_placeholder": "Пошук новинок і повернень...",
-    "whats_new_empty_returned": "Поки немає нещодавно повернених позицій. Як тільки продукт знову з'явиться на одному з ринків doTERRA — він автоматично відобразиться тут.",
+    "whats_new_empty_returned": "Поки немає нещодавно повернених позицій. Як тільки продукт знову з'явиться на ринках doTERRA в Європі або США — він автоматично відобразиться тут.",
     "refresh_btn": "Оновити",
     "refreshing_btn": "Оновлення...",
     "updated_at_label": "Оновлено о"

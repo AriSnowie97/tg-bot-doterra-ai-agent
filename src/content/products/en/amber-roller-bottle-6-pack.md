@@ -2,7 +2,7 @@
 
 # 10 mL Amber Roller Bottle 6 Pack
 
-**Category:** Diffusers
+**Category:** Home Care
 
 **Type:** Roller bottles for custom essential oil blends
 

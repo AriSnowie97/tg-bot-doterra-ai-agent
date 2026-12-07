@@ -2,7 +2,7 @@
 
 # abōde Dishwasher Pods
 
-**Category:** Essential Oils
+**Category:** Home Care
 
 **Type:** Dishwasher pods
 

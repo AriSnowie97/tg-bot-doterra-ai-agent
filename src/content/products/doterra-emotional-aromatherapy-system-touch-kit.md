@@ -2,7 +2,7 @@
 
 # dōTERRA Emotional Aromatherapy® System / Touch Kit
 
-**Категорія:** Ролери (Touch)
+**Категорія:** Набори
 
 **Тип:** Набір емоційних сумішей
 

@@ -340,3 +340,53 @@ def test_parse_product_page_prefers_studio_media_and_derives_jp_info_image():
         meta_jp = parse_product_page("https://www.doterra.com/JP/ja_JP/p/phossil-mineral-prune-2-pack", verify_live_images=True)
     assert meta_jp is not None
     assert meta_jp["image_url"] == "https://www.doterra-info.jp/products_image/phossil-mineral-prune-2pk.jpg"
+
+
+def test_target_markets_exclude_exotic_regions():
+    from src.catalog_sync.markets import ALLOWED_DISPLAY_MARKETS, TARGET_MARKETS
+
+    codes = {m.code for m in TARGET_MARKETS}
+    for required in ("US", "EU", "UK", "PL", "DE", "FR", "IT", "ES", "CA"):
+        assert required in codes
+    for excluded in ("MX", "JP", "KR", "ZA", "BR", "SG", "IL", "AU", "NZ"):
+        assert excluded not in codes
+        assert excluded not in ALLOWED_DISPLAY_MARKETS
+    assert "UA" in ALLOWED_DISPLAY_MARKETS
+
+
+def test_infer_category_separates_diffuser_kits_from_standalone_diffusers():
+    assert infer_category("volo-diffuser", "Volo Diffuser") == ("Дифузори", "Diffusers")
+    assert infer_category("lumist-silver-diffuser-holiday-joy-kit", "Lumist Silver Diffuser + Holiday Joy Kit") == (
+        "Сезонна колекція",
+        "Seasonal Collection",
+    )
+    assert infer_category("pebble-diffuser-essential-bundle", "Pebble Diffuser Bundle") == (
+        "Набори",
+        "Kits & Collections",
+    )
+    assert infer_category("aromatouch-technique-refill-kit", "AromaTouch Technique Refill Kit") == (
+        "Набори",
+        "Kits & Collections",
+    )
+    assert infer_category("lavender-touch", "Lavender Touch") == ("Ролери (Touch)", "Roll-ons (Touch)")
+
+
+def test_prune_non_target_market_overrides_removes_only_exotic_markets():
+    from src.catalog_sync.service import prune_non_target_market_overrides
+
+    fake_overrides = [
+        {"slug": "koala-diffuser-mx", "status": "active", "markets": ["MX"]},
+        {"slug": "proterra-shake-kr", "status": "active", "markets": ["KR", "JP"]},
+        {"slug": "europe-new-oil", "status": "active", "markets": ["EU", "PL"]},
+        {"slug": "us-and-mx-oil", "status": "active", "markets": ["US", "MX"]},
+        {"slug": "tracking-only-row", "status": "active", "markets": []},
+    ]
+    deleted_calls = []
+
+    with patch("src.catalog_sync.store.get_catalog_overrides", return_value=(fake_overrides, set())), \
+         patch("src.catalog_sync.service.delete_catalog_override", side_effect=lambda s: deleted_calls.append(s) or True):
+        pruned = prune_non_target_market_overrides(dry_run=False)
+
+    assert set(pruned) == {"koala-diffuser-mx", "proterra-shake-kr"}
+    assert set(deleted_calls) == {"koala-diffuser-mx", "proterra-shake-kr"}
+
