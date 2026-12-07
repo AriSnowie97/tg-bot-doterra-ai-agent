@@ -13,6 +13,8 @@ doTERRA Bot — Мінімальний веб-сервер для перегля
 """
 
 # Standard
+import functools
+import hashlib
 import html
 import os
 from pathlib import Path
@@ -85,6 +87,11 @@ async def add_security_headers(request: Request, call_next):
     response.headers.setdefault("Cross-Origin-Resource-Policy", "cross-origin")
     if request.url.path.startswith("/api/"):
         response.headers.setdefault("Cache-Control", "no-store")
+    elif request.url.path.startswith("/images/"):
+        if "v" in request.query_params:
+            response.headers.setdefault("Cache-Control", "public, max-age=604800")
+        else:
+            response.headers.setdefault("Cache-Control", "no-cache")
     return response
 
 
@@ -92,6 +99,31 @@ async def add_security_headers(request: Request, call_next):
 IMAGES_DIR = Path(__file__).parent.parent / "content" / "images"
 IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/images", StaticFiles(directory=str(IMAGES_DIR)), name="images")
+
+
+@functools.lru_cache(maxsize=2048)
+def _cached_file_hash(path_str: str, mtime_ns: int, size: int) -> str:
+    """Короткий детермінований SHA-256 хеш вмісту файлу (оновлюється автоматично при зміні файлу)."""
+    return hashlib.sha256(Path(path_str).read_bytes()).hexdigest()[:8]
+
+
+def _versioned_local_image_url(rel_path: str, base_url: str = "") -> str:
+    """Додає ?v=<hash> до локального /images/... URL, щоб Telegram WebView миттєво підтягував оновлені фото."""
+    if not rel_path.startswith("/images/"):
+        return rel_path
+    clean_path = rel_path.split("?", 1)[0]
+    sub_path = clean_path[len("/images/"):]
+    suffix = ""
+    try:
+        images_root = IMAGES_DIR.resolve()
+        local_file = (IMAGES_DIR / sub_path).resolve()
+        if local_file.is_relative_to(images_root) and local_file.is_file():
+            st = local_file.stat()
+            suffix = f"?v={_cached_file_hash(str(local_file), st.st_mtime_ns, st.st_size)}"
+    except (OSError, ValueError):
+        suffix = ""
+    prefix = base_url.rstrip("/") if base_url else ""
+    return f"{prefix}{clean_path}{suffix}"
 
 # Монтуємо зібраний Telegram Mini App (працює незалежно від GitHub Pages)
 MINIAPP_DIR = Path(__file__).parent / "miniapp_dist"
@@ -301,9 +333,9 @@ def _get_article_metadata(lang: str, md_path: Path, base_url: str = "", section_
             parts = line.split("](")[1].split(")")
             if parts:
                 image = parts[0]
-                # Якщо картинка локальна, робимо її абсолютною
-                if image.startswith("/images/") and base_url:
-                    image = f"{base_url}{image}"
+                # Якщо картинка локальна, робимо її абсолютною і додаємо версійний ?v=<hash> для Telegram WebView
+                if image.startswith("/images/"):
+                    image = _versioned_local_image_url(image, base_url)
                 # Якщо картинка це шаблонний текст або стандартна заглушка doTERRA
                 if (
                     image == "Тут_буде_офіційне_фото_після_завантаження_через_бот"
@@ -315,7 +347,7 @@ def _get_article_metadata(lang: str, md_path: Path, base_url: str = "", section_
     if not image and section_name in ("products", "kits"):
         local_img = IMAGES_DIR / "products" / f"{slug}.jpg"
         if local_img.exists():
-            image = f"{base_url}/images/products/{slug}.jpg" if base_url else f"/images/products/{slug}.jpg"
+            image = _versioned_local_image_url(f"/images/products/{slug}.jpg", base_url)
 
     # Шукаємо заголовок
     for line in lines:
@@ -757,14 +789,16 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
         local_img = IMAGES_DIR / "products" / f"{ov_slug}.jpg"
         local_canon_img = IMAGES_DIR / "products" / f"{canon_slug}.jpg"
         if local_img.exists():
-            ov_image = f"{base_url}/images/products/{ov_slug}.jpg" if base_url else f"/images/products/{ov_slug}.jpg"
+            ov_image = _versioned_local_image_url(f"/images/products/{ov_slug}.jpg", base_url)
         elif local_canon_img.exists():
-            ov_image = f"{base_url}/images/products/{canon_slug}.jpg" if base_url else f"/images/products/{canon_slug}.jpg"
+            ov_image = _versioned_local_image_url(f"/images/products/{canon_slug}.jpg", base_url)
         else:
             ov_image = ov.get("image_url", "")
             if any(b in ov_image.lower() for b in ("-za-en-web.", "-sg-en-web.", "-il-en-web.", "-mx-es-web.", "-br-pt-web.", "pool=wave0", "fallback_image", "prod-unavailable")):
                 # Старі регіональні CDN-фото та placeholder-банери віддають 404 — не передаємо битий URL на фронтенд
                 ov_image = ""
+            elif ov_image.startswith("/images/"):
+                ov_image = _versioned_local_image_url(ov_image, base_url)
 
         # Тільки точний збіг за слагом/аліасом — ніколи не підставляємо фото іншого товару!
         if not ov_image:
@@ -888,9 +922,9 @@ def _apply_verified_doc_image(slug: str, md_text: str) -> str:
 
     chosen_local = None
     if local_img.exists():
-        chosen_local = f"/images/products/{img_slug}.jpg"
+        chosen_local = _versioned_local_image_url(f"/images/products/{img_slug}.jpg")
     elif local_canon_img.exists():
-        chosen_local = f"/images/products/{canon_slug}.jpg"
+        chosen_local = _versioned_local_image_url(f"/images/products/{canon_slug}.jpg")
 
     if chosen_local:
         local_md_img = f"![doTERRA Product]({chosen_local})"
@@ -950,11 +984,15 @@ async def api_get_doc(slug: str, lang: str, request: Request):
     md_text = _apply_verified_doc_image(slug, md_text)
     html_content = _render_md(md_text)
     
-    # Робимо відносні посилання на картинки абсолютними (щоб працювали в React)
+    # Робимо відносні посилання на картинки абсолютними та додаємо ?v=<hash> (щоб оновлювалися в Telegram WebView)
     base_url = str(request.base_url).rstrip("/")
     if request.headers.get("x-forwarded-proto") == "https":
         base_url = base_url.replace("http://", "https://")
-    html_content = html_content.replace('src="/images/', f'src="{base_url}/images/')
+    html_content = re.sub(
+        r'src="(/images/[^"]+)"',
+        lambda m: f'src="{_versioned_local_image_url(m.group(1), base_url)}"',
+        html_content,
+    )
     
     # Витягнемо заголовок з першого H1 (після тегу картинки), або використаємо slug
     title = slug

@@ -1,6 +1,8 @@
 """Тести перевірки завантаження зображень та відсутності 404 / 403."""
 
+import hashlib
 import os
+import re
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 import urllib.error
@@ -170,12 +172,72 @@ def test_collect_articles_exact_local_images_and_no_wrong_category_fallbacks():
         articles = _collect_articles("ua", "http://localhost")
         by_slug = {a["slug"]: a for a in articles}
 
-        assert by_slug["myst-diffuser-and-malama"]["image"] == "http://localhost/images/products/myst-diffuser-and-malama.jpg"
-        assert by_slug["petal-diffuser-v2"]["image"] == "http://localhost/images/products/petal-diffuser.jpg"
-        assert by_slug["doterra-mugs-purple"]["image"] == "http://localhost/images/products/doterra-mugs-purple.jpg"
-        assert by_slug["phossil-mineral-capsule"]["image"] == "http://localhost/images/products/phossil-mineral-capsule.jpg"
+        assert re.fullmatch(
+            r"http://localhost/images/products/myst-diffuser-and-malama\.jpg\?v=[0-9a-f]{8}",
+            by_slug["myst-diffuser-and-malama"]["image"],
+        )
+        assert re.fullmatch(
+            r"http://localhost/images/products/petal-diffuser\.jpg\?v=[0-9a-f]{8}",
+            by_slug["petal-diffuser-v2"]["image"],
+        )
+        assert re.fullmatch(
+            r"http://localhost/images/products/doterra-mugs-purple\.jpg\?v=[0-9a-f]{8}",
+            by_slug["doterra-mugs-purple"]["image"],
+        )
+        assert re.fullmatch(
+            r"http://localhost/images/products/phossil-mineral-capsule\.jpg\?v=[0-9a-f]{8}",
+            by_slug["phossil-mineral-capsule"]["image"],
+        )
         # Невідомий товар НЕ має отримувати фейкове фото іншого товару (напр. Wild Orange)
         assert by_slug["brand-new-unknown-product-xyz"]["image"] == ""
+
+
+def test_local_image_urls_include_content_hash_cache_buster(tmp_path: Path, monkeypatch):
+    import importlib
+
+    web_app = importlib.import_module("src.web.app")
+
+    # 1. Реальні оновлені фото в каталозі отримують ?v=<sha256[:8]>
+    red_lumist_file = web_app.IMAGES_DIR / "products" / "red-lumist-diffuser-holiday-joy-set.jpg"
+    expected_hash = hashlib.sha256(red_lumist_file.read_bytes()).hexdigest()[:8]
+
+    with patch("src.web.app.get_catalog_overrides", return_value=([], set())):
+        articles = web_app._collect_articles("ua", "https://example.test")
+        by_slug = {a["slug"]: a for a in articles}
+        assert (
+            by_slug["red-lumist-diffuser-holiday-joy-set"]["image"]
+            == f"https://example.test/images/products/red-lumist-diffuser-holiday-joy-set.jpg?v={expected_hash}"
+        )
+
+    md_with_img = web_app._apply_verified_doc_image(
+        "red-lumist-diffuser-holiday-joy-set",
+        "![old](/images/products/red-lumist-diffuser-holiday-joy-set.jpg)\n\n# Red Lumist",
+    )
+    assert f"(/images/products/red-lumist-diffuser-holiday-joy-set.jpg?v={expected_hash})" in md_with_img
+    # Повторний виклик _versioned_local_image_url не дублює ?v=
+    assert (
+        web_app._versioned_local_image_url(
+            f"/images/products/red-lumist-diffuser-holiday-joy-set.jpg?v={expected_hash}",
+            "https://example.test",
+        )
+        == f"https://example.test/images/products/red-lumist-diffuser-holiday-joy-set.jpg?v={expected_hash}"
+    )
+
+    # 2. Заміна байтів локального фото миттєво змінює ?v=<hash> (скидає кеш Telegram WebView)
+    fake_images = tmp_path / "images"
+    (fake_images / "products").mkdir(parents=True)
+    sample = fake_images / "products" / "sample.jpg"
+    sample.write_bytes(b"\xff\xd8\xffOLD_IMAGE_BYTES")
+    monkeypatch.setattr(web_app, "IMAGES_DIR", fake_images)
+    web_app._cached_file_hash.cache_clear()
+
+    url_v1 = web_app._versioned_local_image_url("/images/products/sample.jpg", "https://example.test")
+    sample.write_bytes(b"\xff\xd8\xffNEW_DIFFUSER_IMAGE_BYTES_LONGER")
+    url_v2 = web_app._versioned_local_image_url("/images/products/sample.jpg", "https://example.test")
+
+    assert url_v1 != url_v2
+    assert url_v1.startswith("https://example.test/images/products/sample.jpg?v=")
+    assert url_v2.startswith("https://example.test/images/products/sample.jpg?v=")
 
 
 def test_collect_articles_filters_out_non_target_markets_and_normalizes_categories():
