@@ -319,6 +319,54 @@ def test_parse_product_page_prefers_studio_media_and_derives_jp_info_image():
     assert meta is not None
     assert meta["image_url"] == "https://media.doterra.com/kr/ko/images/product/proterra-shake.jpg"
 
+
+def test_target_markets_exclude_exotic_regions_and_infer_category_priority():
+    from src.catalog_sync.markets import TARGET_MARKETS, TARGET_MARKET_CODES
+    from src.catalog_sync.service import infer_category
+
+    codes = {m.code for m in TARGET_MARKETS}
+    assert codes == set(TARGET_MARKET_CODES)
+    assert {"US", "EU", "UK", "PL", "DE", "FR", "IT", "ES", "CA"} <= codes
+    for exotic in ("MX", "JP", "KR", "ZA", "BR", "SG", "IL", "AU", "NZ"):
+        assert exotic not in codes
+
+    # Святкові набори з дифузором -> Сезонна колекція
+    assert infer_category("red-lumist-diffuser-holiday-joy-set", "Red Lumist Diffuser + Holiday Joy Set") == (
+        "Сезонна колекція",
+        "Seasonal Collection",
+    )
+    # Звичайні комплекти з дифузором або Touch-набори -> Набори
+    assert infer_category("pebble-diffuser-oil-bundle", "Pebble Diffuser Bundle") == (
+        "Набори",
+        "Kits & Collections",
+    )
+    assert infer_category("aromatouch-technique-training-kit", "AromaTouch Technique Training Kit") == (
+        "Набори",
+        "Kits & Collections",
+    )
+    # Окремий дифузор -> Дифузори
+    assert infer_category("pebble-diffuser", "Pebble Diffuser") == ("Дифузори", "Diffusers")
+    # Окремий ролер -> Ролери (Touch)
+    assert infer_category("lavender-touch", "Lavender Touch") == ("Ролери (Touch)", "Roll-ons (Touch)")
+
+
+def test_prune_non_target_market_overrides():
+    from src.catalog_sync.service import prune_non_target_market_overrides
+
+    fake_overrides = [
+        {"slug": "koala-mx", "markets": ["MX"]},
+        {"slug": "phossil-jp", "markets": ["JP", "KR"]},
+        {"slug": "petal-eu", "markets": ["EU", "MX"]},
+        {"slug": "track-only", "markets": []},
+    ]
+    deleted = []
+    with patch("src.catalog_sync.store.get_catalog_overrides", return_value=(fake_overrides, set())), \
+         patch("src.catalog_sync.service.delete_catalog_override", side_effect=lambda s: deleted.append(s) or True):
+        pruned = prune_non_target_market_overrides(dry_run=False)
+
+    assert pruned == ["koala-mx", "phossil-jp"]
+    assert deleted == ["koala-mx", "phossil-jp"]
+
     # 2. JP сторінка з битим /medias/113801-phossil-mineral-prune-2pk-800x600.jpg -> автовивід doterra-info.jp
     jp_html = """
     <html><head>
