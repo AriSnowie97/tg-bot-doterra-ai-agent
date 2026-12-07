@@ -44,13 +44,16 @@ def test_normalize_product_slug():
 
 @pytest.mark.parametrize("slug,title,expected_ua,expected_en", [
     ("volo-diffuser", "Volo Diffuser", "Дифузори", "Diffusers"),
-    ("lavender-touch", "Lavender Touch", "Ролери (Touch)", "Roll-ons (Touch)"),
+    ("lavender-touch", "Lavender Touch", "Ефірні олії", "Essential Oils"),
+    ("deep-blue-touch", "Deep Blue Touch", "Суміші олій", "Oil Blends"),
+    ("doterra-breathe-pocket-diffuser", "Breathe Pocket Diffuser", "Дифузори", "Diffusers"),
     ("ikise-dual-serum", "IKISE Dual Serum", "Догляд за собою", "Personal Care"),
     ("metapwr-advantage", "MetaPWR Advantage", "БАДи", "Supplements"),
     ("plant-enzymes-plus", "Plant Enzymes Plus", "БАДи", "Supplements"),
     ("phossil-mineral-cassis", "PHOSSIL Mineral Cassis", "БАДи", "Supplements"),
     ("proterra-shake-vanilla", "Proterra Shake Vanilla", "БАДи", "Supplements"),
     ("natures-rx-kit", "Nature's Rx Kit", "Набори", "Kits & Collections"),
+    ("holiday-joy", "Holiday Joy", "Лімітована колекція", "Limited Collection"),
 ])
 def test_infer_category(slug, title, expected_ua, expected_en):
     assert infer_category(slug, title) == (expected_ua, expected_en)
@@ -319,54 +322,6 @@ def test_parse_product_page_prefers_studio_media_and_derives_jp_info_image():
     assert meta is not None
     assert meta["image_url"] == "https://media.doterra.com/kr/ko/images/product/proterra-shake.jpg"
 
-
-def test_target_markets_exclude_exotic_regions_and_infer_category_priority():
-    from src.catalog_sync.markets import TARGET_MARKETS, TARGET_MARKET_CODES
-    from src.catalog_sync.service import infer_category
-
-    codes = {m.code for m in TARGET_MARKETS}
-    assert codes == set(TARGET_MARKET_CODES)
-    assert {"US", "EU", "UK", "PL", "DE", "FR", "IT", "ES", "CA"} <= codes
-    for exotic in ("MX", "JP", "KR", "ZA", "BR", "SG", "IL", "AU", "NZ"):
-        assert exotic not in codes
-
-    # Святкові набори з дифузором -> Сезонна колекція
-    assert infer_category("red-lumist-diffuser-holiday-joy-set", "Red Lumist Diffuser + Holiday Joy Set") == (
-        "Сезонна колекція",
-        "Seasonal Collection",
-    )
-    # Звичайні комплекти з дифузором або Touch-набори -> Набори
-    assert infer_category("pebble-diffuser-oil-bundle", "Pebble Diffuser Bundle") == (
-        "Набори",
-        "Kits & Collections",
-    )
-    assert infer_category("aromatouch-technique-training-kit", "AromaTouch Technique Training Kit") == (
-        "Набори",
-        "Kits & Collections",
-    )
-    # Окремий дифузор -> Дифузори
-    assert infer_category("pebble-diffuser", "Pebble Diffuser") == ("Дифузори", "Diffusers")
-    # Окремий ролер -> Ролери (Touch)
-    assert infer_category("lavender-touch", "Lavender Touch") == ("Ролери (Touch)", "Roll-ons (Touch)")
-
-
-def test_prune_non_target_market_overrides():
-    from src.catalog_sync.service import prune_non_target_market_overrides
-
-    fake_overrides = [
-        {"slug": "koala-mx", "markets": ["MX"]},
-        {"slug": "phossil-jp", "markets": ["JP", "KR"]},
-        {"slug": "petal-eu", "markets": ["EU", "MX"]},
-        {"slug": "track-only", "markets": []},
-    ]
-    deleted = []
-    with patch("src.catalog_sync.store.get_catalog_overrides", return_value=(fake_overrides, set())), \
-         patch("src.catalog_sync.service.delete_catalog_override", side_effect=lambda s: deleted.append(s) or True):
-        pruned = prune_non_target_market_overrides(dry_run=False)
-
-    assert pruned == ["koala-mx", "phossil-jp"]
-    assert deleted == ["koala-mx", "phossil-jp"]
-
     # 2. JP сторінка з битим /medias/113801-phossil-mineral-prune-2pk-800x600.jpg -> автовивід doterra-info.jp
     jp_html = """
     <html><head>
@@ -402,21 +357,27 @@ def test_target_markets_exclude_exotic_regions():
     assert "UA" in ALLOWED_DISPLAY_MARKETS
 
 
-def test_infer_category_separates_diffuser_kits_from_standalone_diffusers():
+def test_infer_category_follows_official_doterra_structure():
+    # Усі дифузори (включно зі святковими комплектами та кишеньковими інгаляторами) -> Дифузори
     assert infer_category("volo-diffuser", "Volo Diffuser") == ("Дифузори", "Diffusers")
-    assert infer_category("lumist-silver-diffuser-holiday-joy-kit", "Lumist Silver Diffuser + Holiday Joy Kit") == (
-        "Сезонна колекція",
-        "Seasonal Collection",
+    assert infer_category("red-lumist-diffuser-holiday-joy-set", "Red Lumist Diffuser + Holiday Joy Set") == (
+        "Дифузори",
+        "Diffusers",
     )
-    assert infer_category("pebble-diffuser-essential-bundle", "Pebble Diffuser Bundle") == (
-        "Набори",
-        "Kits & Collections",
-    )
+    assert infer_category("penguin-diffuser-calmer", "Penguin Diffuser & Calmer") == ("Дифузори", "Diffusers")
+    assert infer_category("intune-pocket-diffuser", "InTune Pocket Diffuser") == ("Дифузори", "Diffusers")
+    # Лімітована колекція (без дифузорів)
+    assert infer_category("pink-sand-lip-oil", "Pink Sand Lip Oil") == ("Лімітована колекція", "Limited Collection")
+    # Набори
     assert infer_category("aromatouch-technique-refill-kit", "AromaTouch Technique Refill Kit") == (
         "Набори",
         "Kits & Collections",
     )
-    assert infer_category("lavender-touch", "Lavender Touch") == ("Ролери (Touch)", "Roll-ons (Touch)")
+    # Моноолії та суміші в ролерах (без окремої категорії Ролери Touch)
+    assert infer_category("lavender-touch", "Lavender Touch") == ("Ефірні олії", "Essential Oils")
+    assert infer_category("doterra-oregano-touch", "Oregano Touch") == ("Ефірні олії", "Essential Oils")
+    assert infer_category("doterra-cheer-touch", "Cheer Touch") == ("Суміші олій", "Oil Blends")
+    assert infer_category("deep-blue-touch", "Deep Blue Touch") == ("Суміші олій", "Oil Blends")
 
 
 def test_prune_non_target_market_overrides_removes_only_exotic_markets():

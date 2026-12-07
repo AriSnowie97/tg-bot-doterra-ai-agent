@@ -2,7 +2,7 @@
 
 # Immortelle — Anti-Aging Blend
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Blend (Anti-Aging Blend)
 

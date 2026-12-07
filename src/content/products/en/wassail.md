@@ -2,7 +2,7 @@
 
 # Wassail
 
-**Category:** Seasonal Collection
+**Category:** Limited Collection
 
 **Type:** Hot drink concentrate (seasonal)
 

@@ -2,7 +2,7 @@
 
 # doTERRA Whisper Touch — Personal Fragrance Blend
 
-**Категорія:** Ролери (Touch)
+**Категорія:** Суміші олій
 
 **Тип:** Суміш (персональний аромат для жінок)
 

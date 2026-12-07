@@ -2,7 +2,7 @@
 
 # AromaTouch — Massage Blend
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Blend (Massage Blend)
 

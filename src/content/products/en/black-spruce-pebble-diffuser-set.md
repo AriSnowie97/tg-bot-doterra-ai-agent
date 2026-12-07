@@ -2,7 +2,7 @@
 
 # Black Spruce & dōTERRA Pebble™ Diffuser Set (EU Holiday 2026)
 
-**Category:** Seasonal Collection
+**Category:** Diffusers
 
 **Type:** Europe seasonal holiday bundle: Pebble™ ultrasonic diffuser + Black Spruce 5 mL (EU Holiday 2026)
 

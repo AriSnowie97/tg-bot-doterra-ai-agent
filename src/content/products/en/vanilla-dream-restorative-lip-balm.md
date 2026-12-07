@@ -2,7 +2,7 @@
 
 # Vanilla Dream Restorative Lip Balm
 
-**Category:** Seasonal Collection
+**Category:** Limited Collection
 
 **Type:** Lip Balm (seasonal)
 

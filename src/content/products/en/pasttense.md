@@ -2,7 +2,7 @@
 
 # PastTense — Tension Blend
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Blend (Tension Blend)
 

@@ -2,7 +2,7 @@
 
 # Winterberry
 
-**Category:** Seasonal Collection
+**Category:** Limited Collection
 
 **Type:** Essential oil blend (15 ml, seasonal)
 

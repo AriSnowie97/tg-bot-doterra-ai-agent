@@ -2,7 +2,7 @@
 
 # Lavender Honey
 
-**Category:** Seasonal Collection
+**Category:** Limited Collection
 
 **Type:** Honey with Essential Oil (seasonal)
 

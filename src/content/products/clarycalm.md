@@ -2,7 +2,7 @@
 
 # ClaryCalm — Monthly Blend for Women
 
-**Категорія:** Ролери (Touch)
+**Категорія:** Суміші олій
 
 **Тип:** Суміш (Monthly Blend, розроблена спеціально для жінок)
 

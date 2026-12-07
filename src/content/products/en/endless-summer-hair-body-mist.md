@@ -2,7 +2,7 @@
 
 # Endless Summer Hair & Body Mist
 
-**Category:** Seasonal Collection
+**Category:** Limited Collection
 
 **Type:** Hair & Body Mist (limited summer edition)
 

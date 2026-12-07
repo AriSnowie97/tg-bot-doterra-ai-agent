@@ -2,7 +2,7 @@
 
 # Steady (Grounding Blend)
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Essential Oil (from the Kids Collection line)
 

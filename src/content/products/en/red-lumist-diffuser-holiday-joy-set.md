@@ -2,7 +2,7 @@
 
 # Red Lumist™ Diffuser + Holiday Joy® Set (Holiday 2026)
 
-**Category:** Seasonal Collection
+**Category:** Diffusers
 
 **Type:** Limited-edition holiday bundle: waterless Red Lumist™ diffuser + Holiday Joy® 15 mL (Holiday 2026)
 

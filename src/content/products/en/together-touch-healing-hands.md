@@ -2,7 +2,7 @@
 
 # Together Touch (Healing Hands)
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Essential Blend Touch (roll-on, charitable)
 

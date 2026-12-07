@@ -2,7 +2,7 @@
 
 # Neroli Touch
 
-**Category:** Roll-ons (Touch)
+**Category:** Essential Oils
 
 **Type:** Essential Oil Touch (roll-on, 10 ml)
 

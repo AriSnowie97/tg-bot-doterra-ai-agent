@@ -229,55 +229,6 @@ class TestContentLinks:
             assert "SKU" not in c.content
 
     def test_symphony_of_the_cells_hidden_from_miniapp_library(self):
-        """«Симфонія клітин» не повинна відображатися у бібліотеці Mini App (файли зберігаються лише для RAG)."""
-        from unittest.mock import patch
-        from src.web.app import DIRECTORIES_TO_SEARCH, _collect_articles
-
-        assert "symphony_of_the_cells" not in DIRECTORIES_TO_SEARCH
-        with patch("src.web.app.get_catalog_overrides", return_value=([], set())):
-            for lang in ("ua", "en"):
-                articles = _collect_articles(lang, "http://localhost")
-                sections = {a["section"] for a in articles}
-                assert "symphony_of_the_cells" not in sections
-
-    def test_static_product_categories_canonical_and_consistent_ua_en(self):
-        """Усі статичні продукти UA та EN мають лише 9 канонічних категорій без розбіжностей між мовами."""
-        from unittest.mock import patch
-        from src.catalog_sync.service import CANONICAL_CATEGORIES
-        from src.web.app import _collect_articles
-
-        ua_allowed = set(CANONICAL_CATEGORIES.keys())
-        en_allowed = set(CANONICAL_CATEGORIES.values())
-
-        with patch("src.web.app.get_catalog_overrides", return_value=([], set())):
-            ua_articles = {a["slug"]: a for a in _collect_articles("ua", "http://localhost") if a["section"] == "products"}
-            en_articles = {a["slug"]: a for a in _collect_articles("en", "http://localhost") if a["section"] == "products"}
-
-        bad_ua = [(s, a["tag"]) for s, a in ua_articles.items() if a["tag"] not in ua_allowed]
-        bad_en = [(s, a["tag"]) for s, a in en_articles.items() if a["tag"] not in en_allowed]
-        assert not bad_ua, f"Неканонічні категорії UA: {bad_ua}"
-        assert not bad_en, f"Неканонічні категорії EN: {bad_en}"
-
-        mismatches = []
-        for slug, ua_a in ua_articles.items():
-            if slug in en_articles:
-                expected_en = CANONICAL_CATEGORIES[ua_a["tag"]]
-                if en_articles[slug]["tag"] != expected_en:
-                    mismatches.append((slug, ua_a["tag"], en_articles[slug]["tag"], expected_en))
-        assert not mismatches, f"Розбіжності категорій UA vs EN: {mismatches}"
-
-        # У категорії «Дифузори» лише самостійні дифузори (набори/святкові комплекти перенесено у відповідні категорії)
-        diffusers_ua = {s for s, a in ua_articles.items() if a["tag"] == "Дифузори"}
-        assert "lumist-silver-diffuser-holiday-joy-kit" not in diffusers_ua
-        assert "red-lumist-diffuser-holiday-joy-set" not in diffusers_ua
-        assert "owl-diffuser-calmer-restful-blend" not in diffusers_ua
-        assert "endless-summer-sunshine-blend-pilot-diffuser-bundle" not in diffusers_ua
-        assert "pebble-diffuser" in diffusers_ua
-        assert "pilot-diffuser" in diffusers_ua
-        # Дублікат en/accessories.md видалено
-        assert "accessories" not in en_articles
-
-    def test_symphony_of_the_cells_hidden_from_miniapp_library(self):
         """Симфонія клітин не повинна відображатися у бібліотеці Mini App (залишається лише для RAG Ароми)."""
         from unittest.mock import patch
         from src.web.app import DIRECTORIES_TO_SEARCH, _collect_articles
@@ -291,13 +242,17 @@ class TestContentLinks:
                 assert not any(a["tag"] in ("Інше", "Other") for a in articles)
 
     def test_all_static_products_have_canonical_matching_categories(self):
-        """Усі продукти UA та EN мають лише 9 канонічних категорій без розбіжностей і без наборів у Дифузорах."""
+        """Усі продукти UA та EN мають лише 8 канонічних категорій (як на doterra.com), без Ролери (Touch) та Сезонної."""
         from unittest.mock import patch
         from src.catalog_sync.service import CANONICAL_CATEGORIES
         from src.web.app import _collect_articles
 
         valid_ua = set(CANONICAL_CATEGORIES.keys())
         valid_en = set(CANONICAL_CATEGORIES.values())
+        assert "Ролери (Touch)" not in valid_ua
+        assert "Сезонна колекція" not in valid_ua
+        assert "Лімітована колекція" in valid_ua
+        assert "Limited Collection" in valid_en
 
         with patch("src.web.app.get_catalog_overrides", return_value=([], set())):
             ua_articles = {a["slug"]: a for a in _collect_articles("ua", "http://localhost") if a["section"] == "products"}
@@ -317,11 +272,33 @@ class TestContentLinks:
                     mismatches.append((slug, ua_item["tag"], actual_en, expected_en))
         assert not mismatches, f"Розбіжності категорій UA vs EN: {mismatches}"
 
-        # У категорії «Дифузори» лише окремі дифузори (без наборів/комплектів)
-        diffuser_slugs = {s for s, a in ua_articles.items() if a["tag"] == "Дифузори"}
-        for s in diffuser_slugs:
-            assert not any(k in s for k in ("kit", "set", "bundle", "holiday", "calmer")), (
-                f"Набір/комплект не має бути в категорії Дифузори: {s}"
-            )
+        # Усі дифузори (включно з новорічними комплектами, Penguin, Myst та 3 кишеньковими інгаляторами) у «Дифузори»
+        for s in (
+            "pebble-diffuser", "red-lumist-diffuser-holiday-joy-set", "lumist-silver-diffuser-holiday-joy-kit",
+            "owl-diffuser-calmer-restful-blend", "black-spruce-pebble-diffuser-set",
+            "penguin-diffuser-calmer", "myst-diffuser-and-malama",
+            "doterra-breathe-pocket-diffuser", "doterra-on-guard-pocket-diffuser", "intune-pocket-diffuser",
+        ):
+            assert ua_articles[s]["tag"] == "Дифузори", f"{s} має бути в Дифузори"
+
+        # Лімітована колекція містить Pink Sand Lip Oil з пептидами та НЕ містить дифузорів
+        assert ua_articles["pink-sand-lip-oil"]["tag"] == "Лімітована колекція"
+        for s, a in ua_articles.items():
+            if a["tag"] == "Лімітована колекція":
+                assert "diffuser" not in s, f"Дифузор не має бути в Лімітованій колекції: {s}"
+
+        # Моноолії в концентраті та ролерах -> Ефірні олії; суміші в концентраті та ролерах -> Суміші олій
+        for s in ("tea-tree", "tea-tree-touch", "lavender", "lavender-touch", "oregano", "doterra-oregano-touch"):
+            assert ua_articles[s]["tag"] == "Ефірні олії", f"{s} має бути в Ефірні олії"
+        for s in (
+            "doterra-cheer", "doterra-cheer-touch", "doterra-peace", "doterra-peace-touch",
+            "doterra-passion", "doterra-passion-touch", "doterra-motivate", "doterra-motivate-touch",
+            "doterra-forgive", "doterra-forgive-touch", "doterra-console", "doterra-console-touch",
+            "digestzen", "digestzen-touch", "on-guard", "doterra-on-guard-touch",
+            "doterra-breathe", "doterra-breathe-touch", "deep-blue", "deep-blue-touch",
+            "doterra-supermint", "doterra-supermint-touch", "doterra-balance-fixed", "doterra-balance-touch",
+        ):
+            assert ua_articles[s]["tag"] == "Суміші олій", f"{s} має бути в Суміші олій"
+
         assert "accessories" not in en_articles
 

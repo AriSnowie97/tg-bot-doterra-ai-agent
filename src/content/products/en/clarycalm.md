@@ -2,7 +2,7 @@
 
 # ClaryCalm — Monthly Blend for Women
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Blend (Monthly Blend, specially formulated for women)
 

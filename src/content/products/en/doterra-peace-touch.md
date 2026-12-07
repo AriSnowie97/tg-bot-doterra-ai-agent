@@ -2,7 +2,7 @@
 
 # dōTERRA Peace® Touch
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Essential oil blend Touch (roll-on, 10 ml)
 

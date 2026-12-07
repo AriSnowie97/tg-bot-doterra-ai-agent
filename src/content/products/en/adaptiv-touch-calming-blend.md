@@ -2,7 +2,7 @@
 
 # Adaptiv® Touch Calming Blend
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Essential oil Touch blend (roll-on, 10 ml)
 

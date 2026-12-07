@@ -2,7 +2,7 @@
 
 # Holiday Love
 
-**Category:** Seasonal Collection
+**Category:** Limited Collection
 
 **Type:** Essential Oil Blend (5 mL, seasonal)
 

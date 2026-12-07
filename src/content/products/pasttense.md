@@ -2,7 +2,7 @@
 
 # PastTense — Tension Blend
 
-**Категорія:** Ролери (Touch)
+**Категорія:** Суміші олій
 
 **Тип:** Суміш (Tension Blend)
 

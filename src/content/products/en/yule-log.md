@@ -2,7 +2,7 @@
 
 # Yule Log™
 
-**Category:** Seasonal Collection
+**Category:** Limited Collection
 
 **Type:** Essential Oil Blend (15 ml, seasonal)
 

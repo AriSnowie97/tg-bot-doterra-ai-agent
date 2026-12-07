@@ -1,8 +1,8 @@
 ![doTERRA Product](/images/products/pink-sand-lip-oil.jpg)
 
-# Pink Sand Lip Oil (Holiday 2026)
+# Pink Sand Lip Oil — Hydrating Peptide Lip Oil (Holiday 2026)
 
-**Category:** Personal Care
+**Category:** Limited Collection
 
 **Type:** Limited-edition hydrating holiday lip oil with CPTG® essential oils, peptides & hyaluronic acid (Holiday 2026)
 

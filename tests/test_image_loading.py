@@ -209,9 +209,17 @@ def test_collect_articles_filters_out_non_target_markets_and_normalizes_categori
         {
             "slug": "europe-winter-diffuser-bundle",
             "title_ua": "Зимовий набір із дифузором EU",
-            "md_ua": "# Зимовий набір із дифузором EU\n\n**Категорія:** Дифузори",
-            "category_ua": "Дифузори",
+            "md_ua": "# Зимовий набір із дифузором EU\n\n**Категорія:** Сезонна колекція",
+            "category_ua": "Сезонна колекція",
             "markets": ["EU", "PL", "MX", "JP"],
+            "change_type": "new",
+        },
+        {
+            "slug": "legacy-rollon-blend-eu",
+            "title_ua": "Test Cheer Touch EU",
+            "md_ua": "# Test Cheer Touch EU\n\n**Категорія:** Ролери (Touch)",
+            "category_ua": "Ролери (Touch)",
+            "markets": ["EU"],
             "change_type": "new",
         },
     ]
@@ -226,8 +234,10 @@ def test_collect_articles_filters_out_non_target_markets_and_normalizes_categori
         assert "europe-winter-diffuser-bundle" in by_slug
         # Бейджі екзотичних ринків вирізано, залишено лише цільові EU/PL
         assert by_slug["europe-winter-diffuser-bundle"]["markets"] == ["EU", "PL"]
-        # Набір із дифузором перенесено з «Дифузори» в «Набори»
-        assert by_slug["europe-winter-diffuser-bundle"]["tag"] == "Набори"
+        # Дифузори зі старої «Сезонної колекції» автоматично переносяться в «Дифузори»
+        assert by_slug["europe-winter-diffuser-bundle"]["tag"] == "Дифузори"
+        # Стара категорія «Ролери (Touch)» автоматично розноситься у «Суміші олій» / «Ефірні олії»
+        assert by_slug["legacy-rollon-blend-eu"]["tag"] == "Суміші олій"
 
 
 def test_fix_ua_typos_in_product_titles():
@@ -255,6 +265,10 @@ def test_local_regional_product_images_are_valid_jpegs():
         "phossil-mineral-cassis-2-pack", "phossil-mineral-original-2pk",
         "phossil-mineral-original-cassis", "phossil-mineral-prune-2-pack",
         "plant-enzymes-plus", "proterra-shake-vanilla",
+        "red-lumist-diffuser-holiday-joy-set", "penguin-diffuser-calmer",
+        "doterra-breathe-pocket-diffuser", "doterra-on-guard-pocket-diffuser",
+        "intune-pocket-diffuser", "deep-blue-touch",
+        "doterra-supermint-touch", "doterra-balance-touch",
     ]
     for slug in required:
         p = img_dir / f"{slug}.jpg"

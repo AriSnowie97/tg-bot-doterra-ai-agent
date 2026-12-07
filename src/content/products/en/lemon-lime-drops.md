@@ -2,7 +2,7 @@
 
 # Lemon-Lime Drops
 
-**Category:** Seasonal Collection
+**Category:** Limited Collection
 
 **Type:** Drops (30 count, seasonal)
 

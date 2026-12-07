@@ -2,7 +2,7 @@
 
 # Thinker (Focus Blend)
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Essential oil (from the Kids Collection line)
 

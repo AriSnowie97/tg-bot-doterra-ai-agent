@@ -2,7 +2,7 @@
 
 # DigestZen® Touch
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Essential Oil Blend Touch (roll-on, 10 ml)
 

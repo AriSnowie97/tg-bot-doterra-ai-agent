@@ -58,43 +58,52 @@ MAX_ARCHIVE_RATIO = 0.10
 MAX_ARCHIVE_ABSOLUTE = 15
 DEFAULT_MAX_NEW_PER_RUN = 15
 
-# Канонічні категорії (ті самі 9, що в Mini App)
+# Канонічні категорії (ті самі 8, що в Mini App, як на офіційному сайті doterra.com)
 CANONICAL_CATEGORIES: dict[str, str] = {
     "Ефірні олії": "Essential Oils",
     "Суміші олій": "Oil Blends",
-    "Ролери (Touch)": "Roll-ons (Touch)",
     "Дифузори": "Diffusers",
     "БАДи": "Supplements",
     "Догляд за собою": "Personal Care",
     "Товари для дому": "Home Care",
     "Набори": "Kits & Collections",
-    "Сезонна колекція": "Seasonal Collection",
+    "Лімітована колекція": "Limited Collection",
 }
 
 
 def infer_category(slug: str, title: str, url: str = "") -> tuple[str, str]:
-    """Визначає канонічну категорію (UA, EN) за назвою/слагом продукту."""
+    """Визначає канонічну категорію (UA, EN) за назвою/слагом продукту (як на doterra.com)."""
     text = f"{slug} {title} {url}".lower()
-    # 1. Спочатку сезонні та святкові колекції
-    if any(k in text for k in ("holiday", "christmas", "winterberry", "yule", "hygge", "endless-summer", "limited")):
-        return "Сезонна колекція", "Seasonal Collection"
-    # 2. Набори (включно з наборами дифузор+олія та Touch-наборами) — до одиночних дифузорів і ролерів
+    # 1. Дифузори та кишенькові інгалятори (включно зі святковими комплектами з дифузором)
+    if any(k in text for k in ("diffuser", "humidifier", "inhaler", "дифузор", "інгалятор")):
+        return "Дифузори", "Diffusers"
+    # 2. Лімітована колекція (сезонні/святкові релізи без дифузорів)
+    if any(k in text for k in ("holiday", "christmas", "winterberry", "yule", "hygge", "endless-summer", "limited", "pink-sand")):
+        return "Лімітована колекція", "Limited Collection"
+    # 3. Набори (стартові, тематичні, системи, колекції)
     if any(k in text for k in ("kit", "collection", "bundle", "pack", "trio", "combo")) or re.search(r"\bset\b|-set\b", text):
         return "Набори", "Kits & Collections"
-    # 3. Окремі дифузори
-    if any(k in text for k in ("diffuser", "humidifier")):
-        return "Дифузори", "Diffusers"
-    # 4. Окремі ролери (Touch)
-    if any(k in text for k in ("touch", "roll-on", "roller")):
-        return "Ролери (Touch)", "Roll-ons (Touch)"
+    # 4. БАДи
     if any(k in text for k in ("capsule", "softgel", "supplement", "vitamin", "probiotic", "complex", "beadlet", "chewable", "gum", "protein", "greens", "omega", "vmg", "metapwr", "terrazyme", "llv", "pb-assist", "pb-restore", "enzyme", "mineral", "phossil", "shake", "proterra", "drops", "фермент", "мінерал", "шейк", "льодяник")):
         return "БАДи", "Supplements"
+    # 5. Товари для дому
     if any(k in text for k in ("abode", "cleaner", "laundry", "dishwasher", "hand-wash", "sanitizing", "toothpaste", "mouth-rinse", "soap", "dispenser", "tray")):
         return "Товари для дому", "Home Care"
+    # 6. Догляд за собою
     if any(k in text for k in ("skin", "cream", "serum", "cleanser", "toner", "lotion", "balm", "shampoo", "conditioner", "scrub", "mask", "stick", "deodorant", "ikise", "verage", "spa", "baby", "sunscreen", "ointment", "rub", "wash")):
         return "Догляд за собою", "Personal Care"
-    if any(k in text for k in ("blend", "guard", "breathe", "digest", "zengest", "deep-blue", "adaptiv", "serenity", "balance", "aromatouch", "cheer", "console", "forgive", "motivate", "passion", "peace", "intune", "immortelle", "revitazen", "zendocrine", "elevation", "purify", "terrashield", "citrus-bliss", "shinrin")):
+    # 7. Суміші олій (як концентрати, так і ролери Touch на основі сумішей)
+    if any(k in text for k in (
+        "blend", "guard", "breathe", "easy-air", "air-x", "digest", "zengest", "deep-blue",
+        "adaptiv", "serenity", "lavender-peace", "balance", "aromatouch", "cheer", "console",
+        "forgive", "motivate", "passion", "peace", "intune", "immortelle", "salubelle",
+        "pasttense", "clarycalm", "whisper", "hope", "together", "hd-clear", "revitazen",
+        "zendocrine", "elevation", "purify", "terrashield", "citrus-bliss", "citrus-bloom",
+        "supermint", "shinrin", "malama", "brave", "calmer", "rescuer", "steady", "stronger",
+        "tamer", "thinker",
+    )):
         return "Суміші олій", "Oil Blends"
+    # 8. Моноолії (як концентрати 5/15 мл, так і ролери Touch моноолій)
     return "Ефірні олії", "Essential Oils"
 
 

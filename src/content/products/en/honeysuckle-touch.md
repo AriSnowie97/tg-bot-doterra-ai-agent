@@ -2,7 +2,7 @@
 
 # Honeysuckle Touch
 
-**Category:** Roll-ons (Touch)
+**Category:** Essential Oils
 
 **Type:** Limited-Time Floral Essential Oil Roll-On (10 mL)
 

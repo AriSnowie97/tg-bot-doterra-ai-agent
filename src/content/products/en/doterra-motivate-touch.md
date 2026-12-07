@@ -2,7 +2,7 @@
 
 # dōTERRA Motivate® Touch
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Essential Oil Touch Blend (roll-on, 10 ml)
 

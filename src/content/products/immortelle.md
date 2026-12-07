@@ -2,7 +2,7 @@
 
 # Immortelle — Anti-Aging Blend
 
-**Категорія:** Ролери (Touch)
+**Категорія:** Суміші олій
 
 **Тип:** Суміш (Anti-Aging Blend)
 

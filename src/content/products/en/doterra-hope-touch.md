@@ -2,7 +2,7 @@
 
 # doTERRA Hope Touch
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Blend (Charity Line)
 

@@ -2,7 +2,7 @@
 
 # Lavender Touch
 
-**Category:** Roll-ons (Touch)
+**Category:** Essential Oils
 
 **Type:** Touch Essential Oil (roll-on, 10 ml)
 

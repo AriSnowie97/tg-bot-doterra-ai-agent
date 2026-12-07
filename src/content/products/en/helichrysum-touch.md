@@ -2,7 +2,7 @@
 
 # Helichrysum Touch
 
-**Category:** Roll-ons (Touch)
+**Category:** Essential Oils
 
 **Type:** Essential oil Touch (roll-on, 10 ml)
 

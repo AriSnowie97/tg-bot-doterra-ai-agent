@@ -2,7 +2,7 @@
 
 # Vineyard Escape™
 
-**Category:** Seasonal Collection
+**Category:** Limited Collection
 
 **Type:** Essential Blend (5 mL, part of Escape Series Trio)
 

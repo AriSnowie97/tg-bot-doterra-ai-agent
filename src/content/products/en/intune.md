@@ -2,7 +2,7 @@
 
 # InTune — Focus Blend
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Blend (Focus Blend)
 

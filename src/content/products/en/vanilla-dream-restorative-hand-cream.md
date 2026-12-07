@@ -2,7 +2,7 @@
 
 # Vanilla Dream Restorative Hand Cream
 
-**Category:** Seasonal Collection
+**Category:** Limited Collection
 
 **Type:** Hand Cream (Seasonal)
 

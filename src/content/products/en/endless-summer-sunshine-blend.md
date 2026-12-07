@@ -2,7 +2,7 @@
 
 # Endless Summer Sunshine Blend
 
-**Category:** Seasonal Collection
+**Category:** Limited Collection
 
 **Type:** Essential Blend (15 ml, limited summer edition)
 

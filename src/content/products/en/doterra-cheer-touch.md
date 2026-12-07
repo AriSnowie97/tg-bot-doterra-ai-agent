@@ -2,7 +2,7 @@
 
 # dōTERRA Cheer® Touch
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Essential Oil Blend Touch (10 mL Roll-On)
 

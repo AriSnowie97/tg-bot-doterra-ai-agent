@@ -192,6 +192,10 @@ STATIC_NEW_2026_SLUGS = {
     "roam-diffuser",
     "pilot-diffuser",
     "bubble-diffuser",
+    "myst-diffuser-and-malama",
+    "doterra-breathe-pocket-diffuser",
+    "doterra-on-guard-pocket-diffuser",
+    "intune-pocket-diffuser",
 }
 
 # Новорічна та зимова колекція doTERRA Holiday 2026 («A Season of Wōnder», US & EU)
@@ -200,8 +204,8 @@ STATIC_HOLIDAY_2026_MARKETS: dict[str, list[str]] = {
     "gingerbread-cookie-spice-blend": ["US", "EU"],
     "honeysuckle-touch": ["CA", "US"],
     "mini-stick-trio": ["US"],
-    "red-lumist-diffuser-holiday-joy-set": ["US"],
-    "pink-sand-lip-oil": ["US"],
+    "red-lumist-diffuser-holiday-joy-set": ["US", "EU"],
+    "pink-sand-lip-oil": ["US", "EU"],
     "vanilla-dream-restorative-lip-balm": ["US"],
     "vanilla-dream-restorative-hand-cream": ["US", "EU"],
     "holiday-joy": ["US", "EU"],
@@ -216,6 +220,7 @@ STATIC_HOLIDAY_2026_MARKETS: dict[str, list[str]] = {
     "doterra-hygge": ["US", "EU"],
     "northern-escape": ["US", "EU"],
     "black-spruce-pebble-diffuser-set": ["EU"],
+    "penguin-diffuser-calmer": ["EU"],
 }
 
 _NEW_MARKERS_RE = re.compile(
@@ -319,8 +324,10 @@ def _get_article_metadata(lang: str, md_path: Path, base_url: str = "", section_
 
     if category == "Essential Oil Blends":
         category = "Oil Blends"
-    elif category == "Roll-Ons (Touch)":
-        category = "Roll-ons (Touch)"
+    elif category == "Сезонна колекція":
+        category = "Лімітована колекція"
+    elif category == "Seasonal Collection":
+        category = "Limited Collection"
     
     if category == LANG[lang]["other"]:
         if section_name == "books":
@@ -721,15 +728,16 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
         tag = (ov.get("category_en") or "Essential Oils") if lang == "en" else (ov.get("category_ua") or "Ефірні олії")
         if tag == "Essential Oil Blends":
             tag = "Oil Blends"
-        elif tag == "Roll-Ons (Touch)":
-            tag = "Roll-ons (Touch)"
-        if tag in ("Ефірні олії", "Essential Oils", "Інше", "Other"):
-            inferred_ua, inferred_en = infer_category(ov_slug, title)
+        elif tag == "Сезонна колекція":
+            tag = "Лімітована колекція"
+        elif tag == "Seasonal Collection":
+            tag = "Limited Collection"
+        inferred_ua, inferred_en = infer_category(ov_slug, title)
+        if tag in ("Ефірні олії", "Essential Oils", "Ролери (Touch)", "Roll-ons (Touch)", "Roll-Ons (Touch)", "Інше", "Other"):
             tag = inferred_en if lang == "en" else inferred_ua
-        elif tag in ("Дифузори", "Diffusers", "Ролери (Touch)", "Roll-ons (Touch)"):
-            inferred_ua, inferred_en = infer_category(ov_slug, title)
-            if inferred_ua in ("Сезонна колекція", "Набори"):
-                tag = inferred_en if lang == "en" else inferred_ua
+        elif inferred_ua == "Дифузори":
+            # Усі дифузори та інгалятори завжди належать до категорії «Дифузори»
+            tag = inferred_en if lang == "en" else inferred_ua
         ov_type = ov.get("change_type") if ov.get("change_type") in ("new", "holiday", "returned") else "new"
         local_img = IMAGES_DIR / "products" / f"{ov_slug}.jpg"
         local_canon_img = IMAGES_DIR / "products" / f"{canon_slug}.jpg"

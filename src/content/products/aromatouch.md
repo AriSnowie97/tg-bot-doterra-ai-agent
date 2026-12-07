@@ -2,7 +2,7 @@
 
 # AromaTouch — Massage Blend
 
-**Категорія:** Ролери (Touch)
+**Категорія:** Суміші олій
 
 **Тип:** Суміш (Massage Blend)
 

@@ -2,7 +2,7 @@
 
 # dōTERRA Console® Touch
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Touch Essential Oil Blend (roll-on, 10 ml)
 

@@ -2,7 +2,7 @@
 
 # HD Clear® Topical Blend (Roll-On)
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Essential oil blend for skin (roll-on, 10 ml)
 

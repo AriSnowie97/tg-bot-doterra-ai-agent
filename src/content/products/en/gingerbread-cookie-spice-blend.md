@@ -2,7 +2,7 @@
 
 # Gingerbread Cookie — Spice Blend
 
-**Category:** Seasonal Collection
+**Category:** Limited Collection
 
 **Type:** Limited-Time Essential Oil Spice Blend (15 mL, Holiday 2026)
 

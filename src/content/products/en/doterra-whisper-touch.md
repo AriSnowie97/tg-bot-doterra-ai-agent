@@ -2,7 +2,7 @@
 
 # doTERRA Whisper Touch — Personal Fragrance Blend
 
-**Category:** Roll-ons (Touch)
+**Category:** Oil Blends
 
 **Type:** Blend (personal fragrance for women)
 
