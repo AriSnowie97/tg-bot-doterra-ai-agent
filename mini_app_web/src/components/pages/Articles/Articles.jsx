@@ -26,11 +26,21 @@ const CATEGORY_ORDER = [
 ];
 
 
+const SUBTAG_ORDER = [
+    "Стартові та олійні",
+    "Косметика та догляд",
+    "Здоров'я та БАДи",
+    "Starter & Oil Kits",
+    "Skincare & Care",
+    "Wellness & Supplements",
+];
+
 const Articles = () => {
     const [search, setSearch] = useState("");
     const [articlesList, setArticlesList] = useState([]);
     const [loading, setLoading] = useState(true);
     const [activeTag, setActiveTag] = useState("Усі");
+    const [activeSubTag, setActiveSubTag] = useState("Усі");
     const [activeSection, setActiveSection] = useState(null);
     const { t, lang } = useLang();
     const SECTION_DATA = {
@@ -47,6 +57,7 @@ const Articles = () => {
     
     useEffect(() => {
         setActiveTag("Усі");
+        setActiveSubTag("Усі");
         let cancelled = false;
         const fetchArticles = async (silent = false) => {
             try {
@@ -116,21 +127,51 @@ const Articles = () => {
         return ["Усі", ...tags];
     }, [sectionArticles]);
 
-    // Фільтруємо за категорією та пошуком
+    // Підкатегорії всередині обраної категорії (наприклад, для «Набори»: Стартові / Косметика / Здоров'я)
+    const subCategories = useMemo(() => {
+        if (activeTag === "Усі") return [];
+        const subs = Array.from(
+            new Set(
+                sectionArticles
+                    .filter(a => a.tag === activeTag && a.subtag)
+                    .map(a => a.subtag)
+            )
+        );
+        if (subs.length <= 1) return [];
+        subs.sort((a, b) => {
+            const ia = SUBTAG_ORDER.indexOf(a);
+            const ib = SUBTAG_ORDER.indexOf(b);
+            if (ia !== -1 && ib !== -1) return ia - ib;
+            if (ia !== -1) return -1;
+            if (ib !== -1) return 1;
+            return a.localeCompare(b);
+        });
+        return ["Усі", ...subs];
+    }, [sectionArticles, activeTag]);
+
+    // Фільтруємо за категорією, підкатегорією та пошуком
     const filteredArticles = useMemo(() => {
         return sectionArticles.filter(data => {
             const matchTag = activeTag === "Усі" || data.tag === activeTag;
+            const matchSubTag = activeSubTag === "Усі" || subCategories.length === 0 || data.subtag === activeSubTag;
             const matchSearch = search === "" || 
                 (data.title && data.title.toLowerCase().includes(search.toLowerCase())) ||
-                (data.short && data.short.toLowerCase().includes(search.toLowerCase()));
-            return matchTag && matchSearch;
+                (data.short && data.short.toLowerCase().includes(search.toLowerCase())) ||
+                (data.subtag && data.subtag.toLowerCase().includes(search.toLowerCase()));
+            return matchTag && matchSubTag && matchSearch;
         });
-    }, [sectionArticles, activeTag, search]);
+    }, [sectionArticles, activeTag, activeSubTag, subCategories, search]);
 
     const handleSectionClick = (key) => {
         setActiveSection(key);
         setActiveTag("Усі");
+        setActiveSubTag("Усі");
         setSearch("");
+    };
+
+    const handleTagClick = (tag) => {
+        setActiveTag(tag);
+        setActiveSubTag("Усі");
     };
 
     if (activeSection === null) {
@@ -190,9 +231,23 @@ const Articles = () => {
                         <button 
                             key={tag}
                             className={`${styles.tagBtn} ${activeTag === tag ? styles.activeTag : ""}`}
-                            onClick={() => setActiveTag(tag)}
+                            onClick={() => handleTagClick(tag)}
                         >
                             {tag === "Усі" ? t("articles_category_all") : tag}
+                        </button>
+                    ))}
+                </div>
+            )}
+
+            {!loading && subCategories.length > 1 && (
+                <div className={`${styles.tagsContainer} ${styles.subTagsContainer}`}>
+                    {subCategories.map(sub => (
+                        <button
+                            key={sub}
+                            className={`${styles.subTagBtn} ${activeSubTag === sub ? styles.activeSubTag : ""}`}
+                            onClick={() => setActiveSubTag(sub)}
+                        >
+                            {sub === "Усі" ? t("articles_category_all") : sub}
                         </button>
                     ))}
                 </div>

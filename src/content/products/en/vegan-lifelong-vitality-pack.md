@@ -2,7 +2,7 @@
 
 # Vegan Lifelong Vitality Pack
 
-**Category:** Supplements
+**Category:** Kits & Collections
 
 **Type:** Dietary Supplement (vegan version of the core LLV complex)
 

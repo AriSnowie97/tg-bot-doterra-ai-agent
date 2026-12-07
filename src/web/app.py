@@ -181,6 +181,7 @@ def _render_md(md_text: str) -> str:
 # Актуальні новинки 2026 року зі статичного каталогу (доповнюються динамічними з catalog_overrides)
 STATIC_NEW_2026_SLUGS = {
     "ikise-skin-care-collection",
+    "ikise-skin-ritual-kit",
     "intune-stick-hiba-wood",
     "naio-wood",
     "frankincense-stick-naio-wood",
@@ -248,6 +249,16 @@ def _detect_static_update_info(slug: str, md_text: str) -> tuple[str, list[str]]
     if slug in STATIC_NEW_2026_SLUGS or _NEW_MARKERS_RE.search(md_text):
         return "new", ["US"]
     return "", []
+
+
+def _classify_kit_subtag(slug: str, title: str, lang: str) -> str:
+    """Повертає підкатегорію для карток у розділі «Набори», щоб уникнути мішанини (Стартові / Косметика / Здоров'я)."""
+    low = f"{slug} {title}".lower()
+    if any(k in low for k in ("ikise", "skin-care", "skin care", "verage", "veráge", "yarrow-pom", "yarrow|pom", "baby", "hair-care", "hair care", "spa")):
+        return "Косметика та догляд" if lang == "ua" else "Skincare & Care"
+    if any(k in low for k in ("lifelong-vitality", "llv", "metapwr", "foundational-wellness", "womens-health", "women's health", "adaptiv-system", "adaptiv® system", "serenity-combo", "breathe-easy-combo", "supplement", "wellness", "combo")):
+        return "Здоров'я та БАДи" if lang == "ua" else "Wellness & Supplements"
+    return "Стартові та олійні" if lang == "ua" else "Starter & Oil Kits"
 
 
 def _get_article_metadata(lang: str, md_path: Path, base_url: str = "", section_name: str = "") -> dict:
@@ -358,11 +369,14 @@ def _get_article_metadata(lang: str, md_path: Path, base_url: str = "", section_
         else ("", [])
     )
 
+    subtag = _classify_kit_subtag(slug, title, lang) if category in ("Набори", "Kits & Collections") else ""
+
     return {
         "slug": slug,
         "title": title,
         "short": short,
         "tag": category,
+        "subtag": subtag,
         "image": image,
         "section": section_name,
         "update_type": update_type,
@@ -769,6 +783,7 @@ def _collect_articles(lang: str, base_url: str) -> list[dict]:
             "title": title,
             "short": short,
             "tag": tag,
+            "subtag": _classify_kit_subtag(ov_slug, title, lang) if tag in ("Набори", "Kits & Collections") else "",
             "image": ov_image,
             "section": "products",
             "update_type": ov_type,

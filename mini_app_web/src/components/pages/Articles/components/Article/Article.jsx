@@ -61,6 +61,11 @@ const Article = ({data}) => {
                                     <p>#{data.tag}</p>
                                 </div>
                             )}
+                            {data.subtag && (
+                                <div className={styles.tag}>
+                                    <p>{data.subtag}</p>
+                                </div>
+                            )}
                             {marketsLabel && (
                                 <div className={styles.marketsBadge}>
                                     🌍 {marketsLabel}

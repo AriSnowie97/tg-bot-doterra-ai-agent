@@ -2,7 +2,7 @@
 
 # Mini Stick Trio (Holiday 2026)
 
-**Category:** Kits & Collections
+**Category:** Limited Collection
 
 **Type:** Limited-edition holiday travel kit of 3 wellness sticks (3 × 10 g, US Holiday 2026)
 

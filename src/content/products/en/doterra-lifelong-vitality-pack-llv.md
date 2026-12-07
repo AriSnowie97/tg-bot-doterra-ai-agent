@@ -2,7 +2,7 @@
 
 # doTERRA Lifelong Vitality Pack (LLV)
 
-**Category:** Supplements
+**Category:** Kits & Collections
 
 **Type:** Dietary Supplement (foundational vitamin and mineral complex)
 

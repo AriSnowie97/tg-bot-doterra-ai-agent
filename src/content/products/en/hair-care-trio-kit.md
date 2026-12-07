@@ -2,7 +2,7 @@
 
 # Hair Care Trio Kit
 
-**Category:** Personal Care
+**Category:** Kits & Collections
 
 **Type:** Hair Care Kit
 

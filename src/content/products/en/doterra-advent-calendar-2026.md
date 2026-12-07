@@ -2,7 +2,7 @@
 
 # dōTERRA Advent Calendar — 12 Days of Wellness (Holiday 2026)
 
-**Category:** Kits & Collections
+**Category:** Limited Collection
 
 **Type:** Limited-edition 12-day holiday countdown calendar ("A Season of Wōnder", US Holiday 2026)
 

@@ -1,8 +1,8 @@
 ![doTERRA Product](https://www.doterra.com/medias/2x3-546x819-essential-skin-care-group.png?context=bWFzdGVyfHJvb3R8Nzc0OTV8aW1hZ2UvcG5nfGMzbHpMVzFoYzNSbGNpOXliMjkwTDJoaVlTOW9NMk12TXpBM01UWXpOakF6TWpjeE9UZ3ZNbmd6WHpVME5uZzRNVGxmWlhOelpXNTBhV0ZzWDNOcmFXNWZZMkZ5WlY5bmNtOTFjQzV3Ym1jfDNhNjM0YzQ2ZWM4YzhkNWI2Njc5N2JmNTc4NDZkNjk3NTYyNTk1MjI4MTBiYzY2NWEyZjA5NzM0OTNkOWI5YTg)
 
-# Customizable Essential Skin Care Kit
+# Essential Skin Care — Базовий набір (4 од., Customizable)
 
-**Категорія:** Догляд за собою
+**Категорія:** Набори
 
 **Тип:** Набір для догляду за обличчям (кастомізований)
 

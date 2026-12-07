@@ -1,45 +1,40 @@
-![doTERRA Product](https://www.doterra.com/medias/Ikise-Skin-Ritual-Product-Page-Images-Web-Digital-Media-US-English-Preview-Link-3x2.jpg?context=bWFzdGVyfHJvb3R8MTg2ODV8aW1hZ2UvanBlZ3xhRFprTDJnMVpDOHpNRGt4T1RZeU1EY3lNamN4T0M5SmEybHpaUzFUYTJsdUxWSnBkSFZoYkMxUWNtOWtkV04wTFZCaFoyVXRTVzFoWjJWekxWZGxZaTFFYVdkcGRHRnNMVTFsWkdsaExWVlRMVVZ1WjJ4cGMyaGZVSEpsZG1sbGR5MU1hVzVyTFRONE1pNXFjR2N8ZjZhMzMwYWFlYmU1ZWNhMDc1OGUxNDA5ODdkMDg4NTYwMmYzMjQxMWQ0NWJlNTkwODU1YTUwZmIyZmM4Y2UyNg)
+![doTERRA Product](/images/products/ikise-skin-care-collection.jpg)
 
-# IKISE™ Skin Care Collection (Новинка 2026)
+# IKISE™ Skin Ritual Pro — Повний набір японської косметики (7 од.)
 
-**Категорія:** Догляд за собою
+**Категорія:** Набори
 
-**Тип:** Преміальна 7-крокова система догляду за шкірою обличчя
+**Тип:** Повна 7-крокова система японського догляду за шкірою обличчя (доступна у варіантах Smooth & Rich або Clear & Light)
 
 ---
 
 ## Короткий опис
 
-👑 Нова флагманська лінія догляду за шкірою doTERRA (представлена на Глобальній конвенції 2026, у продажу в США з 1 жовтня 2026 року)
-👑 Натхненна японськими ритуалами усвідомленого догляду за шкірою: фокус на живленні, зволоженні та дбайливій підтримці шкірного бар'єра
-👑 Поєднує сертифіковані ефірні олії CPTG® (зокрема Ладан, Naio Wood та інші) із комплексом гумінових мінералів (Humic Shale Minerals — 70 мікроелементів), ніацинамідом та гіалуроновою кислотою
+👑 Повна преміальна колекція японської косметики **IKISE™** (7 продуктів), створена doTERRA спільно з японськими експертами на основі традиції багаторівневого зволоження та турботи про шкірний бар'єр.
+👑 Поєднує 7 сертифікованих ефірних олій CPTG® (ладан, копайба, троянда, лайм, літсея, петитгрейн, японський бунтан), гумінові мінерали (Humic Shale Minerals — 70 мікроелементів), ніацинамід, сквалан та гіалуронову кислоту.
+👑 Доступний у двох варіантах текстури тонера й сироватки: **Smooth & Rich** (насичене живлення) та **Clear & Light** (легке зволоження та звуження пор).
 
-## Склад лінійки IKISE™
+## Склад повного набору (7 од.)
 
-▫️ **IKISE Cleansing Balm** — м'який очищувальний бальзам для вечірнього зняття макіяжу та забруднень
-▫️ **IKISE Face Cleanser** — делікатний гель/пінка для щоденного очищення обличчя
-▫️ **IKISE Toner (Smooth & Rich)** — зволожувальний тонер у двох текстурах (легка Smooth та насичена Rich) для балансу шкіри
-▫️ **IKISE Dual Serum (Smooth & Rich)** — подвійна сироватка з Ладаном, ніацинамідом, гіалуроновою кислотою та мінералами для сяйва та пружності
-▫️ **IKISE Day & Night Face Cream** — щоденний живильний крем для обличчя для ранкового та вечірнього ритуалу
-▫️ **IKISE Intensive Eye Cream** — інтенсивний крем для ніжної зони навколо очей
+1. **IKISE™ Cleansing Balm** — очищувальний бальзам (1-й етап японського подвійного очищення: розчиняє макіяж і SPF)
+2. **IKISE™ Face Cleanser (Face Wash)** — делікатний гель/пінка для вмивання (2-й етап очищення)
+3. **IKISE™ Toner / Lotion** *(Smooth & Rich або Clear & Light)* — зволожувальний тонер-лосьйон для балансу та підготовки шкіри
+4. **IKISE™ Dual Serum** *(Smooth & Rich або Clear & Light)* — двофазна сироватка з ладаном, ніацинамідом, гіалуроновою кислотою та мінералами
+5. **IKISE™ Day & Night Face Cream** — денний та нічний живильний крем для обличчя
+6. **IKISE™ Intensive Eye Cream** — інтенсивний крем для делікатної зони навколо очей із трояндою, скваланом і маслом ши
+7. **dōTERRA Immortelle® (10 мл) / IKISE™ Booster Oil** — олійний бустер для додаткового живлення, сяйва та глибокого відновлення шкірного бар'єра
 
 ## Показання
 
-🔹 Комплексний щоденний ритуал зволоження, живлення та підтримки сяйва шкіри обличчя
-🔹 Підтримка захисного бар'єра шкіри, м'якості та рівного тону
-🔹 Підбір текстури під тип шкіри (варіанти Smooth — для нормальної/комбінованої, Rich — для сухої/потребуючої інтенсивного живлення)
+🔹 Повний багатоступеневий ритуал зволоження, живлення, антивікової підтримки та сяйва шкіри обличчя
+🔹 Глибоке, але дбайливе подвійне очищення без порушення гідроліпідного бар'єра
+🔹 Персональний підбір текстури (Smooth & Rich або Clear & Light); для скороченої версії існує базовий набір **IKISE™ Skin Ritual (4 од.)**
 
 ## Спосіб застосування
 
-🔹 **Вечір:** Cleansing Balm → Face Cleanser → Toner (Smooth або Rich) → Dual Serum → Intensive Eye Cream → Day & Night Face Cream
-🔹 **Ранок:** Face Cleanser → Toner → Dual Serum → Intensive Eye Cream → Day & Night Face Cream (та SPF за потреби)
-
-## Сумісність з іншими продуктами doTERRA
-
-🔹 Чудово поєднується з оновленою сумішшю **Immortelle 10 mL** (2026) та **Yarrow|Pom** для ще глибшого живлення шкіри
+🔹 **Вечір:** Cleansing Balm → Face Cleanser → Toner → Dual Serum → Intensive Eye Cream → Day & Night Face Cream → 1–2 дотики Immortelle® / Booster Oil.
+🔹 **Ранок:** Face Cleanser → Toner → Dual Serum → Intensive Eye Cream → Day & Night Face Cream (та SPF за потреби).
 
 ## Застереження
 
 > ⚠️ Лише для зовнішнього застосування. Уникайте прямого потрапляння в очі. При підвищеній чутливості шкіри зробіть попередній тест на невеликій ділянці.
-
-#ikise #новинка2026 #доглядзашкірою #skincare #дотерра

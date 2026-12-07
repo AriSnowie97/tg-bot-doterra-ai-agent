@@ -1,6 +1,6 @@
 ![doTERRA Product](https://www.doterra.com/medias/verage-collection-42690001-566x819-us.png?context=bWFzdGVyfHJvb3R8MTE2NTE2fGltYWdlL3BuZ3xjM2x6TFcxaGMzUmxjaTl5YjI5MEwyZ3pPQzlvTURBdk16QTJPRFl6TnpJMk5Ua3lNekF2ZG1WeVlXZGxYMk52Ykd4bFkzUnBiMjVmTkRJMk9UQXdNREZmTlRZMmVEZ3hPVjkxY3k1d2JtY3wxNjg4OWVjYmQ1MjQ2NGExMWQ2OTJkZjY4YzBkNmNiYzU3NWI1NjdkOGJmYWU5MGZhZmJlZDQwMTQyZDgwOGFi)
 
-# Veráge Skin Care Collection
+# Veráge™ Skin Care Collection (4 од.)
 
 **Категорія:** Набори
 

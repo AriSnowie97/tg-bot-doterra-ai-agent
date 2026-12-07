@@ -281,11 +281,32 @@ class TestContentLinks:
         ):
             assert ua_articles[s]["tag"] == "Дифузори", f"{s} має бути в Дифузори"
 
-        # Лімітована колекція містить Pink Sand Lip Oil з пептидами та НЕ містить дифузорів
+        # Лімітована колекція містить Pink Sand Lip Oil з пептидами, Advent Calendar, Mini Stick Trio та НЕ містить дифузорів
         assert ua_articles["pink-sand-lip-oil"]["tag"] == "Лімітована колекція"
+        assert ua_articles["doterra-advent-calendar-2026"]["tag"] == "Лімітована колекція"
+        assert ua_articles["mini-stick-trio"]["tag"] == "Лімітована колекція"
         for s, a in ua_articles.items():
             if a["tag"] == "Лімітована колекція":
                 assert "diffuser" not in s, f"Дифузор не має бути в Лімітованій колекції: {s}"
+
+        # Японська косметика IKISE (4 од. і 7 од.) та Essential Skin Care (4 од. і 8 од.) структуровані у Наборах
+        assert ua_articles["ikise-skin-ritual-kit"]["tag"] == "Набори"
+        assert ua_articles["ikise-skin-ritual-kit"]["subtag"] == "Косметика та догляд"
+        assert ua_articles["ikise-skin-care-collection"]["tag"] == "Набори"
+        assert ua_articles["ikise-skin-care-collection"]["subtag"] == "Косметика та догляд"
+        assert ua_articles["customizable-essential-skin-care-kit"]["tag"] == "Набори"
+        assert ua_articles["customizable-essential-skin-care-kit"]["subtag"] == "Косметика та догляд"
+        assert ua_articles["essential-skin-care-kit"]["tag"] == "Набори"
+        assert ua_articles["essential-skin-care-kit"]["subtag"] == "Косметика та догляд"
+        assert ua_articles["doterra-lifelong-vitality-pack-llv"]["tag"] == "Набори"
+        assert ua_articles["doterra-lifelong-vitality-pack-llv"]["subtag"] == "Здоров'я та БАДи"
+        assert ua_articles["home-essentials-enrollment-kit"]["tag"] == "Набори"
+        assert ua_articles["home-essentials-enrollment-kit"]["subtag"] == "Стартові та олійні"
+        # Кожен набір має чітку підкатегорію (без мішанини)
+        valid_subtags_ua = {"Стартові та олійні", "Косметика та догляд", "Здоров'я та БАДи"}
+        for s, a in ua_articles.items():
+            if a["tag"] == "Набори":
+                assert a["subtag"] in valid_subtags_ua, f"Набір {s} без коректного subtag: {a['subtag']}"
 
         # Моноолії в концентраті та ролерах -> Ефірні олії; суміші в концентраті та ролерах -> Суміші олій
         for s in ("tea-tree", "tea-tree-touch", "lavender", "lavender-touch", "oregano", "doterra-oregano-touch"):

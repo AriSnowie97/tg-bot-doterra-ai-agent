@@ -1,35 +1,40 @@
-![doTERRA Product](https://www.doterra.com/medias/Ikise-Skin-Ritual-Product-Page-Images-Web-Digital-Media-US-English-Preview-Link-3x2.jpg?context=bWFzdGVyfHJvb3R8MTg2ODV8aW1hZ2UvanBlZ3xhRFprTDJnMVpDOHpNRGt4T1RZeU1EY3lNamN4T0M5SmEybHpaUzFUYTJsdUxWSnBkSFZoYkMxUWNtOWtkV04wTFZCaFoyVXRTVzFoWjJWekxWZGxZaTFFYVdkcGRHRnNMVTFsWkdsaExWVlRMVVZ1WjJ4cGMyaGZVSEpsZG1sbGR5MU1hVzVyTFRONE1pNXFjR2N8ZjZhMzMwYWFlYmU1ZWNhMDc1OGUxNDA5ODdkMDg4NTYwMmYzMjQxMWQ0NWJlNTkwODU1YTUwZmIyZmM4Y2UyNg)
+![doTERRA Product](/images/products/ikise-skin-care-collection.jpg)
 
-# IKISE™ Skin Care Collection (New 2026)
+# IKISE™ Skin Ritual Pro — Complete Japanese Skincare Kit (7 Products)
 
-**Category:** Personal Care
+**Category:** Kits & Collections
 
-**Type:** Japanese-Inspired Prestige 7-Step Skincare System
+**Type:** Complete 7-step Japanese-inspired facial skincare system (available in Smooth & Rich or Clear & Light options)
 
 ---
 
 ## Short Description
 
-👑 doTERRA's flagship prestige skincare collection unveiled at the 2026 Global Convention (available in the US starting October 1, 2026)
-👑 Inspired by Japanese beauty rituals focused on nurturing and tending to the skin rather than harsh correction
-👑 Combines CPTG® essential oils (including Frankincense) with mineral-rich Humic Shale (70 trace minerals), niacinamide, and hyaluronic acid
+👑 Full 7-product luxury Japanese skincare system **IKISE™ Skin Ritual Pro**, crafted by dōTERRA with Japanese skincare specialists around gentle multi-step hydration and skin-barrier care.
+👑 Infused with 7 CPTG® essential oils (Frankincense, Copaiba, Rose, Lime, Litsea, Petitgrain, and Japanese Buntan), Humic Shale trace minerals, niacinamide, squalane, and hyaluronic acid.
+👑 Available in two tailored texture options for toner and serum: **Smooth & Rich** (deep nourishment) and **Clear & Light** (lightweight hydration and pore refinement).
 
-## Products in the Collection
+## Complete Kit Contents (7 Products)
 
-▫️ **IKISE Cleansing Balm** — gentle evening balm to melt away makeup and impurities
-▫️ **IKISE Face Cleanser** — daily soothing cleanser
-▫️ **IKISE Toner (Smooth & Rich)** — hydrating toner available in Smooth and Rich textures
-▫️ **IKISE Dual Serum (Smooth & Rich)** — dual-phase serum with Frankincense, niacinamide, and hyaluronic acid
-▫️ **IKISE Day & Night Face Cream** — moisturizing daily face cream
-▫️ **IKISE Intensive Eye Cream** — targeted care for the delicate eye area
+1. **IKISE™ Cleansing Balm** — Step 1 double-cleanse balm to melt away makeup, sunscreen, and impurities
+2. **IKISE™ Face Cleanser (Face Wash)** — Step 2 gentle purifying cleanser
+3. **IKISE™ Toner / Lotion** *(Smooth & Rich or Clear & Light)* — hydrating balancing toner-essence
+4. **IKISE™ Dual Serum** *(Smooth & Rich or Clear & Light)* — bi-phase serum for glow, hydration, and smooth texture
+5. **IKISE™ Day & Night Face Cream** — nourishing daily moisturizer to seal in hydration
+6. **IKISE™ Intensive Eye Cream** — targeted eye cream with Rose oil, squalane, and shea butter
+7. **dōTERRA Immortelle® (10 mL) / IKISE™ Booster Oil** — botanical oil booster for deep radiance and barrier support
+
+## Indications
+
+🔹 Full multi-step daily ritual for hydration, visible luminosity, and gentle age-supportive care
+🔹 Japanese double-cleansing without stripping skin's natural moisture barrier
+🔹 For a compact routine, see the 4-product **IKISE™ Skin Ritual (4 Products)** starter kit
 
 ## Directions for Use
 
-🔹 Follow the daily ritual: Cleanser (and Cleansing Balm in the evening) → Toner → Dual Serum → Intensive Eye Cream → Day & Night Face Cream
-🔹 Pair with the reimagined **Immortelle 10 mL** blend for extra nourishment
+🔹 **Evening:** Cleansing Balm → Face Cleanser → Toner → Dual Serum → Intensive Eye Cream → Day & Night Face Cream → Immortelle® / Booster Oil.
+🔹 **Morning:** Face Cleanser → Toner → Dual Serum → Intensive Eye Cream → Day & Night Face Cream (plus SPF as needed).
 
 ## Precautions
 
-> ⚠️ For external use only. Avoid direct contact with eyes. Discontinue use if irritation occurs.
-
-#ikise #new2026 #skincare #doterra
+> ⚠️ For external use only. Avoid direct contact with eyes. Patch test first if skin is sensitive.

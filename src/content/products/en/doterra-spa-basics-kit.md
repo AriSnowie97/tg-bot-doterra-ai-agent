@@ -2,7 +2,7 @@
 
 # dōTERRA spa Basics Kit
 
-**Category:** Personal Care
+**Category:** Kits & Collections
 
 **Type:** Body care set
 
