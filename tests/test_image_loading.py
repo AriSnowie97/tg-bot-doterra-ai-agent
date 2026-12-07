@@ -333,7 +333,7 @@ def test_local_regional_product_images_are_valid_jpegs():
         "doterra-supermint-touch", "doterra-balance-touch",
         "ikise-skin-ritual-kit", "ikise-skin-care-collection",
         "doterra-supermint", "doterra-supermint-toothpaste",
-        "doterra-serenity-combo-pack",
+        "doterra-serenity-combo-pack", "targeted-solutions-sleep-bundle",
     ]
     for slug in required:
         p = img_dir / f"{slug}.jpg"
