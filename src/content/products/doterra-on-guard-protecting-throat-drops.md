@@ -2,7 +2,7 @@
 
 # dōTERRA On Guard® Protecting Throat Drops
 
-**Категорія:** БАДи
+**Категорія:** Харчування (Nutrition)
 
 **Тип:** Льодяники для горла
 

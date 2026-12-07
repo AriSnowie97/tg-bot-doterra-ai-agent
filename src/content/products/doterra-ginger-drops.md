@@ -2,7 +2,7 @@
 
 # dōTERRA Ginger Drops
 
-**Категорія:** БАДи
+**Категорія:** Харчування (Nutrition)
 
 **Тип:** Льодяники (supplement)
 

@@ -33,6 +33,22 @@ async def test_command_help_handler():
     assert "/help" in reply_text
     assert kwargs.get("parse_mode") == "HTML"
     assert "reply_markup" in kwargs
+    urls = [btn.url for row in kwargs["reply_markup"].inline_keyboard for btn in row if getattr(btn, "url", None)]
+    assert any("nkotelianskablog" in u for u in urls)
+
+
+@pytest.mark.anyio
+async def test_command_channel_handler_links_to_telegram_channel():
+    from bot import command_channel_handler
+
+    message = AsyncMock()
+    message.reply = AsyncMock()
+    await command_channel_handler(message)
+
+    message.reply.assert_called_once()
+    kb = message.reply.call_args.kwargs["reply_markup"]
+    urls = [btn.url for row in kb.inline_keyboard for btn in row if getattr(btn, "url", None)]
+    assert any("nkotelianskablog" in u for u in urls)
 
 
 @pytest.mark.anyio

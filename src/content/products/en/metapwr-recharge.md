@@ -2,7 +2,7 @@
 
 # MetaPWR Recharge
 
-**Category:** Supplements
+**Category:** Nutrition
 
 **Type:** Dietary Supplement (electrolyte mix)
 

@@ -14,9 +14,11 @@ class UploadKBStates(StatesGroup):
 
 
 class PostAdminStates(StatesGroup):
-    """FSM-стани для адмінського вибору теми та передперегляду посту перед публікацією."""
+    """FSM-стани для адмінського вибору теми, прикріплення відео/фото та контент-плану."""
     waiting_for_custom_topic = State()  # Очікуємо введення власної теми від адміна
     preview_post = State()              # Очікуємо підтвердження/перегенерації перед публікацією
+    waiting_for_media = State()         # Очікуємо відео, GIF або фото для прикріплення до посту
+    waiting_for_plan_topics = State()   # Очікуємо список тем (1 рядок = 1 тема) для контент-плану
 
 
 class ScreeningStates(StatesGroup):

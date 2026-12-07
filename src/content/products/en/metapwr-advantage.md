@@ -2,7 +2,7 @@
 
 # MetaPWR Advantage
 
-**Category:** Supplements
+**Category:** Nutrition
 
 **Type:** Dietary Supplement (powder complex with collagen)
 

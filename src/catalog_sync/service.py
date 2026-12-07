@@ -58,16 +58,17 @@ MAX_ARCHIVE_RATIO = 0.10
 MAX_ARCHIVE_ABSOLUTE = 15
 DEFAULT_MAX_NEW_PER_RUN = 15
 
-# Канонічні категорії (ті самі 8, що в Mini App, як на офіційному сайті doterra.com)
+# Канонічні категорії (9 категорій у Mini App, як на офіційному сайті doterra.com)
 CANONICAL_CATEGORIES: dict[str, str] = {
     "Ефірні олії": "Essential Oils",
     "Суміші олій": "Oil Blends",
     "Дифузори": "Diffusers",
+    "Набори": "Kits & Collections",
+    "Лімітована колекція": "Limited Collection",
+    "Харчування (Nutrition)": "Nutrition",
     "БАДи": "Supplements",
     "Догляд за собою": "Personal Care",
     "Товари для дому": "Home Care",
-    "Набори": "Kits & Collections",
-    "Лімітована колекція": "Limited Collection",
 }
 
 
@@ -83,8 +84,11 @@ def infer_category(slug: str, title: str, url: str = "") -> tuple[str, str]:
     # 3. Набори (стартові, тематичні, системи, колекції)
     if any(k in text for k in ("kit", "collection", "bundle", "pack", "trio", "combo")) or re.search(r"\bset\b|-set\b", text):
         return "Набори", "Kits & Collections"
-    # 4. БАДи
-    if any(k in text for k in ("capsule", "softgel", "supplement", "vitamin", "probiotic", "complex", "beadlet", "chewable", "gum", "protein", "greens", "omega", "vmg", "metapwr", "terrazyme", "llv", "pb-assist", "pb-restore", "enzyme", "mineral", "phossil", "shake", "proterra", "drops", "фермент", "мінерал", "шейк", "льодяник")):
+    # 4. Харчування (Nutrition): протеїн, клітковина, greens, колаген/напої, льодяники, VMG+
+    if any(k in text for k in ("protein", "fiber", "greens", "shake", "proterra", "phossil", "metapwr-advantage", "metapwr advantage", "metapwr-recharge", "metapwr recharge", "satiety-gum", "satiety gum", "vmg", "drops", "шейк", "клітковин", "протеїн", "льодяник")):
+        return "Харчування (Nutrition)", "Nutrition"
+    # 5. БАДи (капсули, софтгелі, вітаміни, пробіотики, ферменти)
+    if any(k in text for k in ("capsule", "softgel", "supplement", "vitamin", "probiotic", "complex", "beadlet", "chewable", "omega", "terrazyme", "llv", "pb-assist", "pb-restore", "enzyme", "mineral", "assist", "mito2max", "фермент", "мінерал")):
         return "БАДи", "Supplements"
     # 5. Товари для дому
     if any(k in text for k in ("abode", "cleaner", "laundry", "dishwasher", "hand-wash", "sanitizing", "soap", "dispenser", "tray")):

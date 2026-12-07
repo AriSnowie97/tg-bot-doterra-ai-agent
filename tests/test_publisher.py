@@ -120,6 +120,12 @@ class TestPublishChannelPost:
         assert "не є медичною консультацією" not in channel_text
         assert "проконсультуйтеся з лікарем" not in channel_text
         assert "ТВІЙ ПРИРОДНИЙ ЩИТ" in channel_text
+        # Під постом у каналі є кнопки переходу в бот та каталог (екосистема)
+        channel_kb = channel_call.kwargs.get("reply_markup")
+        assert channel_kb is not None
+        cta_urls = [btn.url for row in channel_kb.inline_keyboard for btn in row]
+        assert any("start=from_channel" in u for u in cta_urls)
+        assert any("/app" in u for u in cta_urls)
 
         # 2. Перевірка сповіщення адміну (скріншот 2: посилання "Читати далі" і перехід у ТГК)
         admin_call = mock_bot.send_message.call_args_list[1]
@@ -194,5 +200,66 @@ class TestPublishChannelPost:
             if call.args and fake_post in call.args[0]
         )
         assert post_call.kwargs.get("parse_mode") is None
-        assert any("Опублікувати його у Telegram-канал?" in call.args[0] for call in mock_event_target.answer.call_args_list if call.args)
+        assert any("Опублікувати його у Telegram-канал" in call.args[0] for call in mock_event_target.answer.call_args_list if call.args)
+
+    async def test_publish_post_with_video_attaches_caption_and_cta_buttons(self, monkeypatch):
+        monkeypatch.setenv("CHANNEL_ID", "@testchannel")
+        mock_bot = AsyncMock()
+        sent_msg = MagicMock(message_id=901)
+        sent_msg.chat.username = "testchannel"
+        mock_bot.send_video.return_value = sent_msg
+
+        from src.publisher.service import publish_post_text
+
+        short_post = (
+            "ВЕЧІРНІЙ РИТУАЛ СПОКОЮ З ЛАВАНДОЮ 🌿\n\n"
+            "• 3 краплі Лаванди у дифузор за 30 хв до сну.\n"
+            "• Теплий душ і глибокий вдих із долонь.\n\n"
+            "А який ваш улюблений вечірній аромат? Діліться в коментарях ❤️"
+        )
+        url = await publish_post_text(
+            mock_bot,
+            short_post,
+            notify_admins=False,
+            media_type="video",
+            media_file_id="video_file_123",
+        )
+        assert url == "https://t.me/testchannel/901"
+        mock_bot.send_video.assert_called_once()
+        kw = mock_bot.send_video.call_args.kwargs
+        assert kw["video"] == "video_file_123"
+        assert "ВЕЧІРНІЙ РИТУАЛ" in kw["caption"]
+        assert kw["reply_markup"] is not None
+
+    async def test_publish_channel_post_uses_content_plan_and_respects_plan_only_mode(self, monkeypatch):
+        monkeypatch.setenv("CHANNEL_ID", "@testchannel")
+        monkeypatch.setenv("ADMIN_IDS", "12345")
+        mock_bot = AsyncMock()
+        sent_msg = MagicMock(message_id=902)
+        sent_msg.chat.username = "testchannel"
+        mock_bot.send_photo.return_value = sent_msg
+
+        planned_item = {
+            "id": 7,
+            "topic": "Чому Greens і Fiber потрібні щодня",
+            "post_text": "ЩОДЕННА ЕНЕРГІЯ З GREENS І FIBER 🌿\n\nКороткий ритуал харчування.\n\nСтавте ❤️ якщо корисно!",
+            "media_type": "photo",
+            "media_file_id": "photo_abc",
+        }
+        with patch("src.publisher.service.pop_next_plan_item", return_value=planned_item):
+            url = await publish_channel_post(mock_bot)
+
+        assert url == "https://t.me/testchannel/902"
+        mock_bot.send_photo.assert_called_once()
+        assert mock_bot.send_photo.call_args.kwargs["photo"] == "photo_abc"
+
+        # Коли контент-план порожній і увімкнено plan_only — випадковий пост НЕ публікується
+        mock_bot2 = AsyncMock()
+        with patch("src.publisher.service.pop_next_plan_item", return_value=None), \
+             patch("src.publisher.service.get_autopost_mode", return_value="plan_only"):
+            res = await publish_channel_post(mock_bot2)
+        assert res is None
+        # Надіслано лише нагадування адміну (12345), у канал нічого не пішло
+        assert mock_bot2.send_message.call_count == 1
+        assert mock_bot2.send_message.call_args.kwargs["chat_id"] == 12345
 

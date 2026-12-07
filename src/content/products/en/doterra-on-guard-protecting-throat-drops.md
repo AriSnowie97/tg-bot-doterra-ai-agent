@@ -2,7 +2,7 @@
 
 # dōTERRA On Guard® Protecting Throat Drops
 
-**Category:** Supplements
+**Category:** Nutrition
 
 **Type:** Throat drops
 

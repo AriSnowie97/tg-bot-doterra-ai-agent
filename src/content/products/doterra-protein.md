@@ -2,7 +2,7 @@
 
 # doTERRA Protein
 
-**Категорія:** БАДи
+**Категорія:** Харчування (Nutrition)
 
 **Тип:** БАД (протеїновий порошок, 3 варіанти: Whey Chocolate, Whey Vanilla, Vegan)
 

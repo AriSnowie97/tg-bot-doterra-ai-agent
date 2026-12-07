@@ -2,7 +2,7 @@
 
 # MetaPWR Metabolic Blend
 
-**Category:** Supplements
+**Category:** Oil Blends
 
 **Type:** Dietary Supplement (essential oil-based supplement for internal use)
 

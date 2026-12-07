@@ -2,7 +2,7 @@
 
 # MetaPWR Satiety Gum
 
-**Category:** Supplements
+**Category:** Nutrition
 
 **Type:** Dietary Supplement (sugar-free chewing gum)
 

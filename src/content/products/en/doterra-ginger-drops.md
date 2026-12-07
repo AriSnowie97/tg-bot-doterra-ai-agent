@@ -2,7 +2,7 @@
 
 # dōTERRA Ginger Drops
 
-**Category:** Supplements
+**Category:** Nutrition
 
 **Type:** Lozenges (supplement)
 

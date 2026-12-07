@@ -28,6 +28,15 @@ from src.agent.post_prompt import TOPIC_CATEGORIES, TOPIC_SEEDS
 from src.scheduler import setup_scheduler
 from src.storage.feedback import ensure_feedback_table, save_vote, get_vote_counts
 from src.storage.user_memory import ensure_user_memory_table
+from src.storage.content_plan import (
+    ensure_content_plan_table,
+    add_plan_item,
+    list_plan_items,
+    delete_plan_item,
+    clear_plan,
+    get_autopost_mode,
+    set_autopost_mode,
+)
 from src.memory_handlers import register_memory_handlers, load_profile, remember_from_message, wipe_user_memory
 from src.security_log import log_security_event, message_fields
 from handlers.states import AskStates, ScreeningStates, PostAdminStates
@@ -135,7 +144,7 @@ dp.message.outer_middleware(
 dp.callback_query.outer_middleware(CallbackRateLimitMiddleware(exempt_ids=ADMIN_IDS))
 # Повідомлення одного користувача в одному чаті обробляються по черзі (FSM без гонок).
 # Довгі адмін-команди не блокують решту його повідомлень.
-dp.message.outer_middleware(UserSerialMiddleware(exempt_commands=("post", "sync_db", "sync_catalog")))
+dp.message.outer_middleware(UserSerialMiddleware(exempt_commands=("post", "plan", "sync_db", "sync_catalog")))
 
 # Пам'ять про користувача: /memory, /forget, кнопки згоди (має реєструватися до fallback-хендлерів команд)
 register_memory_handlers(dp)
@@ -279,11 +288,13 @@ def _open_app_button(text: str, url: str, chat_type: str | None) -> InlineKeyboa
 
 GROUP_CHAT_TYPES = (ChatType.GROUP, ChatType.SUPERGROUP)
 
-# Пряме звернення до Наталії Котелянської (те саме посилання, що й у /help)
+# Пряме звернення до Наталії Котелянської та посилання на Telegram-канал (екосистема)
 SPECIALIST_DM_URL = "https://t.me/nkotelianska"
+CHANNEL_URL = os.getenv("CHANNEL_URL", "https://t.me/nkotelianskablog").strip()
 
 # Параметр deep link для переходу з групи в особисті повідомлення з ботом: t.me/<bot>?start=chronic
 CHRONIC_START_PAYLOAD = "chronic"
+CHANNEL_START_PAYLOAD = "from_channel"
 
 
 async def _redirect_chronic_in_group(message: Message, text: str) -> bool:
@@ -396,12 +407,26 @@ async def command_start_handler(
         await state.set_state(None)
     webapp_url = os.getenv("WEBAPP_URL", "https://tg-bot-doterra-ai-agent-production.up.railway.app/app/")
     
-    markup = InlineKeyboardMarkup(inline_keyboard=[[
-        _open_app_button("📱 Відкрити Mini App", webapp_url, message.chat.type)
-    ]])
+    markup = InlineKeyboardMarkup(inline_keyboard=[
+        [
+            _open_app_button("📱 Відкрити Mini App", webapp_url, message.chat.type),
+        ],
+        [
+            InlineKeyboardButton(text="📢 Наш Telegram-канал", url=CHANNEL_URL),
+            InlineKeyboardButton(text="👩‍⚕️ Наталія", url=SPECIALIST_DM_URL),
+        ],
+    ])
+
+    start_payload = (command.args or "").strip().lower() if command else ""
+    channel_welcome = (
+        "Рада бачити тебе з нашого Telegram-каналу! 💛\n\n"
+        if start_payload == CHANNEL_START_PAYLOAD
+        else ""
+    )
 
     await message.answer(
         f"👋 Привіт, {message.from_user.first_name}!\n\n"
+        f"{channel_welcome}"
         "🌿 Мене звати Арома, я помічниця Наталії Котелянської у нашому боті Aroma Assistant.\n\n"
         "Я з радістю допоможу тобі познайомитися з ефірними оліями doTERRA "
         "та іншими чудовими продуктами, які є у Наталії 🌸\n\n"
@@ -410,7 +435,6 @@ async def command_start_handler(
     )
     await _send_emotion_sticker(message, get_welcome_sticker)
     # Перехід із групи за посиланням t.me/<бот>?start=chronic: просимо описати ситуацію в особистих повідомленнях
-    start_payload = (command.args or "").strip().lower() if command else ""
     if start_payload == CHRONIC_START_PAYLOAD and message.chat.type == ChatType.PRIVATE:
         await message.answer(PRIVATE_CHRONIC_INTRO)
     time_id, _ = get_kyiv_time_of_day()
@@ -440,6 +464,12 @@ async def command_help_handler(message: Message, state: FSMContext) -> None:
         ],
         [
             InlineKeyboardButton(
+                text="📢 Наш Telegram-канал",
+                url=CHANNEL_URL
+            )
+        ],
+        [
+            InlineKeyboardButton(
                 text="👩‍⚕️ Написати Наталії Котелянській",
                 url="https://t.me/nkotelianska"
             )
@@ -456,10 +486,13 @@ async def command_help_handler(message: Message, state: FSMContext) -> None:
         "щоб я відповіла у гілці чи топіку.\n\n"
         "📱 <b>Каталог та довідник:</b>\n"
         "Натискай кнопку <b>«Відкрити Mini App»</b> нижче для перегляду сертифікованої продукції doTERRA та корисних статей.\n\n"
+        "📢 <b>Наш Telegram-канал:</b>\n"
+        "Переходь за кнопкою нижче або командою /channel — там поради, ритуали, новинки й атмосфера від Наталії.\n\n"
         "💛 <b>Індивідуальна консультація:</b>\n"
-        "Для персонального підбору олій чи замовлення ти завжди можеш звернутися до нашої ароматерапевтки Наталії Котелянської.\n\n"
+        "Для персонального підбору олій ти завжди можеш звернутися до нашої ароматерапевтки Наталії Котелянської.\n\n"
         "📋 <b>Доступні команди:</b>\n"
         "• /start — почати спілкування та головне меню\n"
+        "• /channel — наш Telegram-канал\n"
         "• /ask [питання] — поставити запитання боту\n"
         "• /help — ця довідка з порадами\n"
         "• /cancel — скасувати поточний режим введення\n"
@@ -468,6 +501,22 @@ async def command_help_handler(message: Message, state: FSMContext) -> None:
     )
 
     await message.reply(help_text, parse_mode="HTML", reply_markup=markup)
+
+
+@dp.message(Command("channel"))
+async def command_channel_handler(message: Message) -> None:
+    """/channel — швидкий перехід із бота в авторський Telegram-канал Наталії Котелянської."""
+    markup = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="📢 Перейти в Telegram-канал", url=CHANNEL_URL)],
+        [InlineKeyboardButton(text="👩‍⚕️ Написати Наталії", url=SPECIALIST_DM_URL)],
+    ])
+    await message.reply(
+        "📢 <b>Наш авторський Telegram-канал</b>\n\n"
+        "Щоденні поради, ароматичні ритуали, новинки doTERRA та натхнення від Наталії Котелянської 🌿✨\n\n"
+        "Натискай кнопку нижче, щоб приєднатися 👇",
+        parse_mode="HTML",
+        reply_markup=markup,
+    )
 
 
 @dp.message(Command("cancel"))
@@ -733,10 +782,22 @@ def _build_post_topics_keyboard(cat_idx: int) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=buttons)
 
 
-def _build_post_preview_keyboard() -> InlineKeyboardMarkup:
-    """Клавіатура дій над згенерованим постом у передперегляді."""
+def _build_post_preview_keyboard(has_media: bool = False) -> InlineKeyboardMarkup:
+    """Клавіатура дій над згенерованим постом у передперегляді (публікація, контент-план, відео/фото)."""
+    media_row = (
+        [
+            InlineKeyboardButton(text="🎬 Замінити відео/фото", callback_data="adm_post:attach_media"),
+            InlineKeyboardButton(text="🗑 Прибрати медіа", callback_data="adm_post:clear_media"),
+        ]
+        if has_media
+        else [InlineKeyboardButton(text="🎬 Прикріпити відео / фото", callback_data="adm_post:attach_media")]
+    )
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="✅ Опублікувати в канал", callback_data="adm_post:publish")],
+        [
+            InlineKeyboardButton(text="✅ Опублікувати зараз", callback_data="adm_post:publish"),
+            InlineKeyboardButton(text="📅 У контент-план", callback_data="adm_post:queue"),
+        ],
+        media_row,
         [
             InlineKeyboardButton(text="🔄 Згенерувати заново", callback_data="adm_post:regenerate"),
             InlineKeyboardButton(text="📋 Змінити тему", callback_data="adm_post:change_topic"),
@@ -747,11 +808,19 @@ def _build_post_preview_keyboard() -> InlineKeyboardMarkup:
 
 async def _run_post_generation_flow(event_target: Message, state: FSMContext, topic: str | None = None) -> None:
     """Генерує пост і надсилає передперегляд адміну."""
-    wait_msg = await event_target.answer("⏳ <b>Генерую пост...</b> Це може зайняти 20–40 секунд.", parse_mode="HTML")
+    wait_msg = await event_target.answer("⏳ <b>Генерую пост...</b> Це може зайняти 15–30 секунд.", parse_mode="HTML")
     try:
         chosen_topic, post_text = await generate_post_content(topic)
+        prev_data = await state.get_data() or {}
+        media_type = prev_data.get("current_media_type")
+        media_file_id = prev_data.get("current_media_file_id")
         await state.set_state(PostAdminStates.preview_post)
-        await state.update_data(current_post_text=post_text, current_post_topic=chosen_topic)
+        await state.update_data(
+            current_post_text=post_text,
+            current_post_topic=chosen_topic,
+            current_media_type=media_type,
+            current_media_file_id=media_file_id,
+        )
 
         try:
             await wait_msg.delete()
@@ -760,9 +829,10 @@ async def _run_post_generation_flow(event_target: Message, state: FSMContext, to
 
         # Надсилаємо пост частинами якщо довший за ліміт Telegram
         parts = _split_message(post_text)
+        media_line = f"\n🎬 <b>Медіа:</b> прикріплено ({media_type})" if (media_type and media_file_id) else ""
         intro_text = (
             f"📝 <b>Передперегляд посту</b>\n"
-            f"🎯 <b>Тема:</b> <i>{html.escape(chosen_topic)}</i>\n\n"
+            f"🎯 <b>Тема:</b> <i>{html.escape(chosen_topic)}</i>{media_line}\n\n"
             "──────────────"
         )
         try:
@@ -774,9 +844,9 @@ async def _run_post_generation_flow(event_target: Message, state: FSMContext, to
         for part in parts:
             await event_target.answer(part)
 
-        preview_kb = _build_post_preview_keyboard()
+        preview_kb = _build_post_preview_keyboard(has_media=bool(media_type and media_file_id))
         await event_target.answer(
-            "👆 Переглянь пост вище. Опублікувати його у Telegram-канал?",
+            "👆 Переглянь пост вище. Опублікувати його у Telegram-канал, додати відео/фото або поставити в контент-план?",
             reply_markup=preview_kb,
         )
     except Exception as e:
@@ -945,6 +1015,53 @@ async def post_action_callback(callback: CallbackQuery, state: FSMContext, bot: 
     fsm_data = await state.get_data()
     post_text = fsm_data.get("current_post_text")
     post_topic = fsm_data.get("current_post_topic")
+    media_type = fsm_data.get("current_media_type")
+    media_file_id = fsm_data.get("current_media_file_id")
+
+    if action == "attach_media":
+        await state.set_state(PostAdminStates.waiting_for_media)
+        await callback.message.answer(
+            "🎬 <b>Надішли відео, рілс, GIF або фото</b> наступним повідомленням — я прикріплю його до цього посту.\n"
+            "(Або /cancel для скасування)",
+            parse_mode="HTML",
+        )
+        await callback.answer()
+        return
+
+    if action == "clear_media":
+        await state.update_data(current_media_type=None, current_media_file_id=None)
+        await callback.message.answer(
+            "🗑 Медіа відкріплено. Обери дію для посту:",
+            reply_markup=_build_post_preview_keyboard(has_media=False),
+        )
+        await callback.answer("Медіа прибрано")
+        return
+
+    if action == "queue":
+        if not post_text:
+            await callback.answer("Пост не знайдено. Спробуй /post ще раз.", show_alert=True)
+            return
+        try:
+            item_id = add_plan_item(
+                topic=post_topic or "Пост із передперегляду",
+                created_by=callback.from_user.id if callback.from_user else None,
+                post_text=post_text,
+                media_type=media_type,
+                media_file_id=media_file_id,
+            )
+            await state.clear()
+            media_note = f" (з прикріпленим {media_type})" if media_type else ""
+            await callback.message.answer(
+                f"📅 <b>Пост #{item_id} додано в контент-план!</b>{media_note}\n"
+                "Він автоматично вийде в каналі у найближчий запланований слот.\n\n"
+                "Переглянути всю чергу: /plan",
+                parse_mode="HTML",
+            )
+            await callback.answer("Додано в контент-план 📅")
+        except Exception as e:
+            await callback.message.answer(f"❌ Не вдалося додати в контент-план ({safe_error(e)}).")
+            await callback.answer("Помилка", show_alert=True)
+        return
 
     if action == "regenerate":
         await callback.answer("Перегенеровую 🔄")
@@ -972,7 +1089,13 @@ async def post_action_callback(callback: CallbackQuery, state: FSMContext, bot: 
             pass
 
         try:
-            post_url = await publish_post_text(bot, post_text, notify_admins=False)
+            post_url = await publish_post_text(
+                bot,
+                post_text,
+                notify_admins=False,
+                media_type=media_type,
+                media_file_id=media_file_id,
+            )
             await state.clear()
             if post_url:
                 kb = InlineKeyboardMarkup(
@@ -991,6 +1114,160 @@ async def post_action_callback(callback: CallbackQuery, state: FSMContext, bot: 
         finally:
             _RUNNING_ADMIN_JOBS.discard("post")
         return
+
+
+@dp.message(PostAdminStates.waiting_for_media, AdminFilter(), F.chat.type == ChatType.PRIVATE)
+async def post_attach_media_handler(message: Message, state: FSMContext) -> None:
+    """Приймає відео, GIF або фото для прикріплення до поточного посту в передперегляді."""
+    media_type = None
+    media_file_id = None
+    if message.video:
+        media_type = "video"
+        media_file_id = message.video.file_id
+    elif message.animation:
+        media_type = "animation"
+        media_file_id = message.animation.file_id
+    elif message.photo:
+        media_type = "photo"
+        media_file_id = message.photo[-1].file_id
+
+    if not media_type or not media_file_id:
+        await message.reply("Надішли, будь ласка, саме відео, GIF або фото (або /cancel для скасування).")
+        return
+
+    await state.update_data(current_media_type=media_type, current_media_file_id=media_file_id)
+    await state.set_state(PostAdminStates.preview_post)
+    label = {"video": "відео 🎬", "animation": "GIF 🎞", "photo": "фото 🖼"}[media_type]
+    await message.answer(
+        f"✅ Прикріплено {label} до посту!\n"
+        "Тепер ти можеш опублікувати його одразу або зберегти в контент-план:",
+        reply_markup=_build_post_preview_keyboard(has_media=True),
+    )
+
+
+def _render_plan_view() -> tuple[str, InlineKeyboardMarkup]:
+    """Формує текст і клавіатуру керування контент-планом (/plan)."""
+    mode = get_autopost_mode()
+    items = list_plan_items(limit=15)
+    mode_label = (
+        "🎯 <b>Тільки за контент-планом</b> (без випадкових постів)"
+        if mode == "plan_only"
+        else "📋 <b>Контент-план + автопідбір</b> (спочатку план, якщо порожній — база знань)"
+    )
+    lines = [
+        "📅 <b>Контент-план Telegram-каналу</b>",
+        f"Режим: {mode_label}\n",
+    ]
+    if items:
+        lines.append(f"<b>Заплановані теми ({len(items)}):</b>")
+        for idx, item in enumerate(items, 1):
+            badges = []
+            if item.get("media_type"):
+                badges.append("🎬" if item["media_type"] in ("video", "animation") else "🖼")
+            if item.get("post_text"):
+                badges.append("📝")
+            prefix = f"{''.join(badges)} " if badges else ""
+            lines.append(f"{idx}. {prefix}{html.escape(item['topic'][:90])}")
+    else:
+        lines.append("<i>Черга поки порожня. Натисни «➕ Додати теми» нижче або задай тему командою /plan &lt;тема&gt;.</i>")
+
+    toggle_label = "🔀 Увімкнути: План + авто" if mode == "plan_only" else "🎯 Увімкнути: Тільки план"
+    rows = [
+        [InlineKeyboardButton(text="➕ Додати теми в план", callback_data="adm_plan:add")],
+        [InlineKeyboardButton(text=toggle_label, callback_data="adm_plan:toggle_mode")],
+    ]
+    if items:
+        rows.append([
+            InlineKeyboardButton(text="🗑 Прибрати 1-шу тему", callback_data=f"adm_plan:del:{items[0]['id']}"),
+            InlineKeyboardButton(text="🧹 Очистити план", callback_data="adm_plan:clear"),
+        ])
+    return "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+@dp.message(Command("plan"), AdminFilter(), F.chat.type == ChatType.PRIVATE)
+async def command_plan_handler(message: Message, command: CommandObject, state: FSMContext) -> None:
+    """/plan — перегляд і наповнення контент-плану Telegram-каналу (лише для адмінів)."""
+    await state.set_state(None)
+    if command.args and command.args.strip():
+        topics = [line.strip() for line in command.args.strip().splitlines() if line.strip()]
+        added = 0
+        for t in topics:
+            add_plan_item(topic=t, created_by=message.from_user.id if message.from_user else None)
+            added += 1
+        await message.answer(f"✅ Додано тем у контент-план: <b>{added}</b>", parse_mode="HTML")
+
+    text, kb = _render_plan_view()
+    await message.answer(text, parse_mode="HTML", reply_markup=kb)
+
+
+@dp.callback_query(AdminFilter(), F.data.startswith("adm_plan:"))
+async def plan_action_callback(callback: CallbackQuery, state: FSMContext) -> None:
+    """Обробляє кнопки керування контент-планом (/plan)."""
+    parts = callback.data.split(":")
+    action = parts[1]
+
+    if action == "add":
+        await state.set_state(PostAdminStates.waiting_for_plan_topics)
+        await callback.message.answer(
+            "✍️ <b>Надішли теми для контент-плану</b> одним повідомленням (кожна тема з нового рядка):\n\n"
+            "<i>Наприклад:\n"
+            "Вечірній ритуал спокою з Лавандою і Serenity\n"
+            "Топ-3 олії для енергії зранку без кави\n"
+            "Чому клітковина Fiber і Greens важливі щодня</i>\n\n"
+            "(Або /cancel для скасування)",
+            parse_mode="HTML",
+        )
+        await callback.answer()
+        return
+
+    if action == "toggle_mode":
+        cur = get_autopost_mode()
+        new_mode = "plan_then_auto" if cur == "plan_only" else "plan_only"
+        set_autopost_mode(new_mode)
+        text, kb = _render_plan_view()
+        try:
+            await callback.message.edit_text(text, parse_mode="HTML", reply_markup=kb)
+        except Exception:
+            await callback.message.answer(text, parse_mode="HTML", reply_markup=kb)
+        await callback.answer("Режим оновлено ✅")
+        return
+
+    if action == "del" and len(parts) == 3 and parts[2].isdigit():
+        delete_plan_item(int(parts[2]))
+        text, kb = _render_plan_view()
+        try:
+            await callback.message.edit_text(text, parse_mode="HTML", reply_markup=kb)
+        except Exception:
+            await callback.message.answer(text, parse_mode="HTML", reply_markup=kb)
+        await callback.answer("Тему видалено 🗑")
+        return
+
+    if action == "clear":
+        clear_plan()
+        text, kb = _render_plan_view()
+        try:
+            await callback.message.edit_text(text, parse_mode="HTML", reply_markup=kb)
+        except Exception:
+            await callback.message.answer(text, parse_mode="HTML", reply_markup=kb)
+        await callback.answer("План очищено 🧹")
+        return
+
+    await callback.answer()
+
+
+@dp.message(PostAdminStates.waiting_for_plan_topics, AdminFilter(), F.text, ~F.text.startswith("/"))
+async def plan_add_topics_handler(message: Message, state: FSMContext) -> None:
+    """Зберігає список тем (1 рядок = 1 тема) у чергу контент-плану."""
+    topics = [line.strip(" -•1234567890.)") for line in (message.text or "").splitlines() if line.strip()]
+    topics = [t.strip() for t in topics if t.strip()]
+    if not topics:
+        await message.reply("Надішли хоча б одну тему текстом (або /cancel для скасування).")
+        return
+    for t in topics:
+        add_plan_item(topic=t, created_by=message.from_user.id if message.from_user else None)
+    await state.clear()
+    text, kb = _render_plan_view()
+    await message.answer(f"✅ Додано тем у контент-план: <b>{len(topics)}</b>\n\n{text}", parse_mode="HTML", reply_markup=kb)
 
 
 @dp.message(Command("sync_db"), AdminFilter(), F.chat.type == ChatType.PRIVATE)
@@ -1107,7 +1384,7 @@ async def command_catalog_status_handler(message: Message) -> None:
     await message.answer("\n".join(lines), parse_mode="HTML")
 
 
-@dp.message(Command("post", "sync_db", "sync_catalog", "catalog_status"))
+@dp.message(Command("post", "plan", "sync_db", "sync_catalog", "catalog_status"))
 async def admin_command_denied(message: Message) -> None:
     """Fallback: не віддаємо адмін-команди загальному обробнику F.text."""
     is_admin_user = bool(message.from_user) and message.from_user.id in ADMIN_IDS
@@ -1741,6 +2018,12 @@ async def main() -> None:
     except Exception as e:
         print(f"[bot] ⚠️ Could not init user memory table: {redact(e)}")
 
+    try:
+        ensure_content_plan_table()
+        print("[bot] ✅ Content plan table ready.")
+    except Exception as e:
+        print(f"[bot] ⚠️ Could not init content plan table: {redact(e)}")
+
     # Налаштовуємо кнопку "Меню" (Web App)
     webapp_url = os.getenv("WEBAPP_URL", "https://tg-bot-doterra-ai-agent-production.up.railway.app/app/")
     try:
@@ -1755,6 +2038,7 @@ async def main() -> None:
     try:
         await bot.set_my_commands([
             BotCommand(command="start", description="Головне меню та привітання"),
+            BotCommand(command="channel", description="Наш Telegram-канал"),
             BotCommand(command="ask", description="Поставити запитання боту"),
             BotCommand(command="help", description="Довідка з використання бота"),
             BotCommand(command="cancel", description="Скасувати поточну дію"),

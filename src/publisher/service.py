@@ -41,6 +41,7 @@ from ..agent.specialist import (
     SPECIALIST_LINKS,
 )
 from ..storage import search_chunks
+from ..storage.content_plan import pop_next_plan_item, get_autopost_mode
 from src.LLMProvider import GeminiFlashProvider as LLM
 from src.safety import redact, sanitize_ai_response_text
 
@@ -113,8 +114,8 @@ _DANGLING_END_WORDS: tuple[str, ...] = (
 
 def _is_post_complete(text: str) -> tuple[bool, str]:
     """Перевіряє, чи пост є цілісним та повністю завершеним."""
-    if not text or len(text.strip()) < 500:
-        return False, "Текст занадто короткий (менше 500 символів)"
+    if not text or len(text.strip()) < 250:
+        return False, "Текст занадто короткий (менше 250 символів)"
 
     trimmed = text.strip()
 
@@ -197,8 +198,8 @@ async def _generate_post_text(topic_query: str) -> str:
     # 3. Запит до LLM (з можливим retry, якщо виявлено вигадані дослідження)
     for attempt in range(1, MAX_RETRIES + 2):  # +1 перший запит + MAX_RETRIES повторів
         user_instruction = (
-            f"Напиши розгорнутий пост для Telegram-каналу на тему: «{topic_query}». "
-            "Використай всі надані факти з бази знань, додай структуру, емодзі та заклик до дії в кінці."
+            f"Напиши живий, лаконічний пост (600–950 символів) для Telegram-каналу на тему: «{topic_query}». "
+            "Без довгих простирадл тексту: короткий гачок, 3–4 практичні пункти з бази знань, емодзі та запитання до підписників у кінці."
         )
         if attempt > 1:
             # Посилюємо інструкцію при retry
@@ -243,7 +244,7 @@ async def _generate_post_text(topic_query: str) -> str:
                 print(f"[publisher] ⚠️  Attempt {attempt}: post is incomplete ({reason}), retrying...")
                 user_instruction += (
                     f" ВАЖЛИВО: Твій попередній пост був незавершеним ({reason})! "
-                    "Напиши повністю ЗАВЕРШЕНИЙ пост обсягом 1800-2400 символів, який обов'язково закінчується запитанням або закликом до реакції (❤️/🔥)."
+                    "Напиши повністю ЗАВЕРШЕНИЙ живий пост обсягом 650–950 символів, який обов'язково закінчується запитанням або закликом до реакції (❤️/🔥)."
                 )
                 continue
             else:
@@ -395,13 +396,43 @@ async def generate_post_content(topic: str | None = None) -> tuple[str, str]:
     return selected_topic, post_text
 
 
-async def publish_post_text(bot: Bot, post_text: str, notify_admins: bool = True) -> str | None:
-    """Публікує вже підготовлений текст посту у канал.
+def _build_channel_cta_keyboard() -> InlineKeyboardMarkup:
+    """Інтерактивні кнопки під кожним постом у каналі для прямого переходу в бота та каталог (екосистема)."""
+    bot_user = os.getenv("BOT_USERNAME", "doterra_ua_assistant_bot").strip().lstrip("@")
+    app_name = os.getenv("MINI_APP_NAME", "app").strip()
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="🌸 Запитати Арому (бот)",
+                    url=f"https://t.me/{bot_user}?start=from_channel",
+                ),
+                InlineKeyboardButton(
+                    text="📚 Каталог олій",
+                    url=f"https://t.me/{bot_user}/{app_name}",
+                ),
+            ]
+        ]
+    )
+
+
+async def publish_post_text(
+    bot: Bot,
+    post_text: str,
+    notify_admins: bool = True,
+    media_type: str | None = None,
+    media_file_id: str | None = None,
+    from_plan: bool = False,
+) -> str | None:
+    """Публікує вже підготовлений текст посту (з опційним відео/фото та кнопками переходу в бот) у канал.
 
     Args:
         bot: Aiogram Bot instance.
         post_text: готовий текст посту.
         notify_admins: чи надсилати сповіщення адмінам з посиланням на пост.
+        media_type: 'video' | 'photo' | 'animation' | None.
+        media_file_id: Telegram file_id прикріпленого медіа.
+        from_plan: чи взято пост із контент-плану.
 
     Returns:
         URL опублікованого посту в Telegram.
@@ -413,13 +444,56 @@ async def publish_post_text(bot: Bot, post_text: str, notify_admins: bool = True
 
     clean_text = _ensure_clean_post(post_text)
     clean_text = _strip_disclaimer(clean_text)
+    channel_kb = _build_channel_cta_keyboard()
 
-    sent_msg = await bot.send_message(
-        chat_id=channel_id,
-        text=clean_text,
-        parse_mode=None,
-    )
-    print(f"[publisher] ✅ Post published to {channel_id!r} ({len(clean_text)} chars)")
+    if media_type and media_file_id:
+        send_fn = {
+            "video": bot.send_video,
+            "photo": bot.send_photo,
+            "animation": bot.send_animation,
+        }.get(media_type)
+        media_kw = {
+            "video": "video",
+            "photo": "photo",
+            "animation": "animation",
+        }.get(media_type)
+
+        if send_fn and media_kw:
+            if len(clean_text) <= 1024:
+                sent_msg = await send_fn(
+                    chat_id=channel_id,
+                    **{media_kw: media_file_id},
+                    caption=clean_text,
+                    parse_mode=None,
+                    reply_markup=channel_kb,
+                )
+            else:
+                await send_fn(
+                    chat_id=channel_id,
+                    **{media_kw: media_file_id},
+                )
+                sent_msg = await bot.send_message(
+                    chat_id=channel_id,
+                    text=clean_text,
+                    parse_mode=None,
+                    reply_markup=channel_kb,
+                )
+        else:
+            sent_msg = await bot.send_message(
+                chat_id=channel_id,
+                text=clean_text,
+                parse_mode=None,
+                reply_markup=channel_kb,
+            )
+    else:
+        sent_msg = await bot.send_message(
+            chat_id=channel_id,
+            text=clean_text,
+            parse_mode=None,
+            reply_markup=channel_kb,
+        )
+
+    print(f"[publisher] ✅ Post published to {channel_id!r} ({len(clean_text)} chars, media={media_type})")
     post_url = _build_post_url(channel_id, sent_msg)
 
     if notify_admins:
@@ -428,8 +502,10 @@ async def publish_post_text(bot: Bot, post_text: str, notify_admins: bool = True
             int(x.strip()) for x in admin_ids_str.split(",") if x.strip().isdigit()
         ]
         preview_text = html.escape(clean_text[:300].rstrip())
+        source_badge = "📅 <i>(із контент-плану)</i>\n" if from_plan else ""
         admin_text = (
-            f"📢 <b>Опубліковано новий пост у канал!</b>\n\n"
+            f"📢 <b>Опубліковано новий пост у канал!</b>\n"
+            f"{source_badge}\n"
             f"{preview_text}...\n\n"
             f"👉 <a href=\"{post_url}\">Читати далі</a>"
         )
@@ -453,25 +529,14 @@ async def publish_post_text(bot: Bot, post_text: str, notify_admins: bool = True
 
 
 async def publish_channel_post(bot: Bot) -> str | None:
-    """Генерує та публікує один пост у Telegram-канал.
+    """Генерує та публікує один пост у Telegram-канал з урахуванням контент-плану.
 
     Алгоритм:
     1. Перевіряє наявність CHANNEL_ID.
-    2. Рандомно обирає тему з TOPIC_SEEDS.
-    3. Генерує текст посту через RAG + GeminiFlashProvider.
-    4. Гарантує повну завершеність посту без медичного дисклеймера.
-    5. Публікує через bot.send_message.
-    6. Сповіщає адміністраторів про успіх (із посиланням на пост) або помилку.
-
-    Args:
-        bot: Aiogram Bot instance.
-
-    Returns:
-        URL опублікованого посту в Telegram або None.
-
-    Raises:
-        ValueError: якщо CHANNEL_ID не задано.
-        Exception: якщо виникла помилка генерації або відправки.
+    2. Спочатку перевіряє чергу контент-плану (`pop_next_plan_item()`).
+    3. Якщо в плані є пост — публікує саме його (готовий текст або генерація за темою плану + відео/фото).
+    4. Якщо план порожній і режим 'plan_only' — пропускає автопост і нагадує адмінам заповнити /plan.
+    5. Якщо режим 'plan_then_auto' — генерує лаконічний пост за темою з бази знань + кнопки переходу в бота.
     """
     channel_id = get_channel_id()
     if not channel_id:
@@ -484,8 +549,39 @@ async def publish_channel_post(bot: Bot) -> str | None:
     ]
 
     try:
+        planned = pop_next_plan_item()
+        if planned:
+            post_text = (planned.get("post_text") or "").strip()
+            if not post_text:
+                _, post_text = await generate_post_content(planned["topic"])
+            return await publish_post_text(
+                bot,
+                post_text,
+                notify_admins=True,
+                media_type=planned.get("media_type"),
+                media_file_id=planned.get("media_file_id"),
+                from_plan=True,
+            )
+
+        if get_autopost_mode() == "plan_only":
+            print("[publisher] ⏸ Content plan is empty and autopost_mode='plan_only' — skipping auto-post.")
+            for a_id in admin_ids:
+                try:
+                    await bot.send_message(
+                        chat_id=a_id,
+                        text=(
+                            "📋 <b>Контент-план порожній</b> — заплановану автопублікацію пропущено "
+                            "(увімкнено режим «Тільки за контент-планом»).\n\n"
+                            "Додайте нові теми командою /plan або створіть пост із відео через /post 🌿"
+                        ),
+                        parse_mode="HTML",
+                    )
+                except Exception:
+                    pass
+            return None
+
         _, post_text = await generate_post_content()
-        return await publish_post_text(bot, post_text, notify_admins=True)
+        return await publish_post_text(bot, post_text, notify_admins=True, from_plan=False)
     except Exception as e:
         print(f"[publisher] ❌ Failed to publish post: {redact(e)}")
         for a_id in admin_ids:

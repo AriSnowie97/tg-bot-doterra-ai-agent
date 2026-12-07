@@ -2,7 +2,7 @@
 
 # doTERRA Greens
 
-**Category:** Supplements
+**Category:** Nutrition
 
 **Type:** Dietary Supplement (greens and superfoods powder)
 

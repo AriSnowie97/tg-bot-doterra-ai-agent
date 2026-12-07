@@ -2,7 +2,7 @@
 
 # VMG+ Whole-Food Nutrient Complex
 
-**Category:** Supplements
+**Category:** Nutrition
 
 **Type:** Dietary Supplement (powder drink)
 

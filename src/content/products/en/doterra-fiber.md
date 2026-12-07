@@ -2,7 +2,7 @@
 
 # doTERRA Fiber
 
-**Category:** Supplements
+**Category:** Nutrition
 
 **Type:** Powder / Fiber
 
