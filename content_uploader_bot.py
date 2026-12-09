@@ -62,9 +62,6 @@ ADMIN_IDS: set[int] = {
 }
 DATABASE_URL: str = os.getenv("DATABASE_URL", "")
 
-if not BOT_TOKEN:
-    sys.exit("❌ CONTENT_BOT_TOKEN не задано у .env")
-
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
@@ -547,13 +544,23 @@ async def handle_document(message: Message, bot: Bot) -> None:
 # Entry point
 # ──────────────────────────────────────────────────
 
-async def main() -> None:
+async def main(*, handle_signals: bool = True) -> None:
+    if not BOT_TOKEN:
+        log.warning("CONTENT_BOT_TOKEN не задано — Content Uploader Bot не запущено.")
+        return
     if not ADMIN_IDS:
-        sys.exit("❌ CONTENT_BOT_ADMINS порожній або невалідний — бот не запущено.")
+        log.warning("CONTENT_BOT_ADMINS порожній або невалідний — Content Uploader Bot не запущено.")
+        return
 
     bot = Bot(token=BOT_TOKEN)
     log.info("Content Uploader Bot started. Admins: %s", ADMIN_IDS)
-    await dp.start_polling(bot)
+    try:
+        await dp.start_polling(bot, handle_signals=handle_signals, close_bot_session=True)
+    finally:
+        try:
+            await bot.session.close()
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":

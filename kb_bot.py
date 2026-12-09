@@ -401,7 +401,7 @@ async def receive_slug(message: Message, state: FSMContext, bot: Bot) -> None:
 # Запуск
 # ---------------------------------------------------------------------------
 
-async def main() -> None:
+async def main(*, handle_signals: bool = True) -> None:
     if not KB_BOT_TOKEN:
         print("[kb_bot] ❌ KB_BOT_TOKEN не задано у .env!")
         return
@@ -415,8 +415,12 @@ async def main() -> None:
     print(f"[kb_bot] 🤖 KB Bot started: @{me.username}")
 
     try:
-        await dp.start_polling(bot)
+        await dp.start_polling(bot, handle_signals=handle_signals, close_bot_session=True)
     finally:
+        try:
+            await bot.session.close()
+        except Exception:
+            pass
         print("[kb_bot] 🛑 Stopped.")
 
 

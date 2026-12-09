@@ -1992,7 +1992,7 @@ async def feedback_callback(callback: CallbackQuery) -> None:
 
 
 # Run the bot
-async def main() -> None:
+async def main(*, handle_signals: bool = True) -> None:
     global _BOT_USERNAME
 
     if not ADMIN_IDS:
@@ -2005,24 +2005,17 @@ async def main() -> None:
     _BOT_USERNAME = me.username or ""
     print(f"[bot] 🤖 Bot username: @{_BOT_USERNAME}")
 
-    # Ініціалізуємо таблицю фідбеку (якщо не існує)
-    try:
-        ensure_feedback_table()
-        print("[bot] ✅ Feedback table ready.")
-    except Exception as e:
-        print(f"[bot] ⚠️ Could not init feedback table: {redact(e)}")
-
-    try:
-        ensure_user_memory_table()
-        print("[bot] ✅ User memory table ready.")
-    except Exception as e:
-        print(f"[bot] ⚠️ Could not init user memory table: {redact(e)}")
-
-    try:
-        ensure_content_plan_table()
-        print("[bot] ✅ Content plan table ready.")
-    except Exception as e:
-        print(f"[bot] ⚠️ Could not init content plan table: {redact(e)}")
+    # Ініціалізуємо таблиці у фоновому потоці, щоб не блокувати спільний event loop (FastAPI /health)
+    for tbl_name, tbl_fn in (
+        ("Feedback", ensure_feedback_table),
+        ("User memory", ensure_user_memory_table),
+        ("Content plan", ensure_content_plan_table),
+    ):
+        try:
+            await asyncio.to_thread(tbl_fn)
+            print(f"[bot] ✅ {tbl_name} table ready.")
+        except Exception as e:
+            print(f"[bot] ⚠️ Could not init {tbl_name.lower()} table: {redact(e)}")
 
     # Налаштовуємо кнопку "Меню" (Web App)
     webapp_url = os.getenv("WEBAPP_URL", "https://tg-bot-doterra-ai-agent-production.up.railway.app/app/")
@@ -2060,12 +2053,15 @@ async def main() -> None:
     except Exception as e:
         print(f"[bot] [WARN] Could not load stickers on startup: {redact(e)}")
 
-
     try:
-        await dp.start_polling(bot)
+        await dp.start_polling(bot, handle_signals=handle_signals, close_bot_session=True)
     finally:
         # Зупиняємо планувальник при завершенні бота
         scheduler.shutdown(wait=False)
+        try:
+            await bot.session.close()
+        except Exception:
+            pass
         print("[bot] 🛑 Scheduler stopped.")
 
 if __name__ == "__main__":

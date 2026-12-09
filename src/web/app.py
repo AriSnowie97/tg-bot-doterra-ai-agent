@@ -289,13 +289,17 @@ def _classify_kit_subtag(slug: str, title: str, lang: str) -> str:
     low = f"{slug} {title}".lower()
     if any(k in low for k in ("ikise", "skin-care", "skin care", "verage", "veráge", "yarrow-pom", "yarrow|pom", "baby", "hair-care", "hair care", "spa")):
         return "Косметика та догляд" if lang == "ua" else "Skincare & Care"
-    if any(k in low for k in ("lifelong-vitality", "llv", "metapwr", "foundational-wellness", "womens-health", "women's health", "adaptiv-system", "adaptiv® system", "serenity-combo", "breathe-easy-combo", "supplement", "wellness", "combo")):
+    if any(k in low for k in ("lifelong-vitality", "llv", "metapwr", "foundational-wellness", "womens-health", "women's health", "adaptiv-system", "adaptiv® system", "serenity-combo", "breathe-easy-combo", "targeted-solutions", "supplement", "wellness", "combo")):
         return "Здоров'я та БАДи" if lang == "ua" else "Wellness & Supplements"
     return "Стартові та олійні" if lang == "ua" else "Starter & Oil Kits"
 
 
-def _get_article_metadata(lang: str, md_path: Path, base_url: str = "", section_name: str = "") -> dict:
-    """Витягує метадані з .md файлу."""
+@functools.lru_cache(maxsize=2048)
+def _parse_article_metadata_cached(
+    lang: str, path_str: str, mtime_ns: int, size: int, section_name: str
+) -> tuple[str, str, str, str, str, str, str, tuple[str, ...]]:
+    """Кешує компактні метадані .md файлу (без повного тексту) за (path, mtime_ns, size), щоб не перечитувати 630+ файлів на кожен запит."""
+    md_path = Path(path_str)
     original_stem = md_path.stem
     slug = slugify(original_stem)
     text = md_path.read_text(encoding="utf-8")
@@ -319,35 +323,26 @@ def _get_article_metadata(lang: str, md_path: Path, base_url: str = "", section_
             "type": "**Type:**",
             "article": "**Article",
             "link": "**Link",
-        }
+        },
     }
-    
+
     title = original_stem
     short = ""
     category = LANG[lang]["other"]
-    image = ""
-    
+    raw_image = ""
+
     # Шукаємо image в перших рядках
     for line in lines[:5]:
         if line.startswith("![") and "](" in line:
             parts = line.split("](")[1].split(")")
             if parts:
-                image = parts[0]
-                # Якщо картинка локальна, робимо її абсолютною і додаємо версійний ?v=<hash> для Telegram WebView
-                if image.startswith("/images/"):
-                    image = _versioned_local_image_url(image, base_url)
-                # Якщо картинка це шаблонний текст або стандартна заглушка doTERRA
+                raw_image = parts[0]
                 if (
-                    image == "Тут_буде_офіційне_фото_після_завантаження_через_бот"
-                    or "New-Default-Image" in image
+                    raw_image == "Тут_буде_офіційне_фото_після_завантаження_через_бот"
+                    or "New-Default-Image" in raw_image
                 ):
-                    image = ""
+                    raw_image = ""
             break
-
-    if not image and section_name in ("products", "kits"):
-        local_img = IMAGES_DIR / "products" / f"{slug}.jpg"
-        if local_img.exists():
-            image = _versioned_local_image_url(f"/images/products/{slug}.jpg", base_url)
 
     # Шукаємо заголовок
     for line in lines:
@@ -355,7 +350,7 @@ def _get_article_metadata(lang: str, md_path: Path, base_url: str = "", section_
             title = line[2:].strip()
             break
     title = re.sub(r"\s*\((?:чанк|chunk)\s*\d+\)", "", title, flags=re.IGNORECASE).strip()
-            
+
     # Шукаємо категорію
     for line in lines:
         if LANG[lang]["category"] in line:
@@ -372,25 +367,44 @@ def _get_article_metadata(lang: str, md_path: Path, base_url: str = "", section_
         category = "Лімітована колекція"
     elif category == "Seasonal Collection":
         category = "Limited Collection"
-    
+
     if category == LANG[lang]["other"]:
         if section_name == "books":
             category = "Книги та довідники" if lang == "ua" else "Books & Guides"
         elif LANG[lang]["guide"] in original_stem or original_stem.startswith("0"):
             category = LANG[lang]["guides"]
-            
+
     # Шукаємо короткий опис
     for line in lines:
         line = line.strip()
-        if not line: continue
-        if line.startswith("#"): continue
-        if line.startswith("!["): continue
-        if line.startswith(LANG[lang]["category"]) or line.startswith(LANG[lang]["type"]) or line.startswith(LANG[lang]["article"]) or line.startswith(LANG[lang]["link"]): continue
-        if line.startswith("**Джерело") or line.startswith("**Джерела") or line.startswith("**Source") or line.startswith("**Sources"): continue
-        if line.startswith("**Статус") or line.startswith("**Status") or line.startswith("**Призначення") or line.startswith("**Purpose"): continue
-        if line.startswith("⚠️") or line.startswith("**⚠️"): continue
-        if line.startswith("---"): continue
-        
+        if not line:
+            continue
+        if line.startswith("#") or line.startswith("!["):
+            continue
+        if (
+            line.startswith(LANG[lang]["category"])
+            or line.startswith(LANG[lang]["type"])
+            or line.startswith(LANG[lang]["article"])
+            or line.startswith(LANG[lang]["link"])
+        ):
+            continue
+        if (
+            line.startswith("**Джерело")
+            or line.startswith("**Джерела")
+            or line.startswith("**Source")
+            or line.startswith("**Sources")
+        ):
+            continue
+        if (
+            line.startswith("**Статус")
+            or line.startswith("**Status")
+            or line.startswith("**Призначення")
+            or line.startswith("**Purpose")
+        ):
+            continue
+        if line.startswith("⚠️") or line.startswith("**⚠️") or line.startswith("---"):
+            continue
+
         short = line
         if len(short) > 120:
             short = short[:117] + "..."
@@ -401,8 +415,25 @@ def _get_article_metadata(lang: str, md_path: Path, base_url: str = "", section_
         if section_name in ("products", "kits")
         else ("", [])
     )
-
     subtag = _classify_kit_subtag(slug, title, lang) if category in ("Набори", "Kits & Collections") else ""
+
+    return (slug, title, short, category, subtag, raw_image, update_type, tuple(markets))
+
+
+def _get_article_metadata(lang: str, md_path: Path, base_url: str = "", section_name: str = "") -> dict:
+    """Витягує метадані з .md файлу (з легковагим кешуванням за mtime/size)."""
+    st = md_path.stat()
+    slug, title, short, category, subtag, raw_image, update_type, markets = _parse_article_metadata_cached(
+        lang, str(md_path), st.st_mtime_ns, st.st_size, section_name
+    )
+
+    image = raw_image
+    if image.startswith("/images/"):
+        image = _versioned_local_image_url(image, base_url)
+    elif not image and section_name in ("products", "kits"):
+        local_img = IMAGES_DIR / "products" / f"{slug}.jpg"
+        if local_img.exists():
+            image = _versioned_local_image_url(f"/images/products/{slug}.jpg", base_url)
 
     return {
         "slug": slug,
@@ -413,7 +444,7 @@ def _get_article_metadata(lang: str, md_path: Path, base_url: str = "", section_
         "image": image,
         "section": section_name,
         "update_type": update_type,
-        "markets": markets,
+        "markets": list(markets),
         "updated_at": "",
     }
 

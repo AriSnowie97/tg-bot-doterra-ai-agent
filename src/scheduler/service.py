@@ -19,6 +19,7 @@
 """
 
 # Standard
+import asyncio
 import os
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -43,7 +44,7 @@ def _get_report_recipients() -> list[int]:
 async def _startup_retranslate_overrides() -> None:
     """Разовий фоновий автопереклад та дедуплікація динамічних позицій у БД після старту."""
     try:
-        dedup = deduplicate_dynamic_overrides(dry_run=False)
+        dedup = await asyncio.to_thread(deduplicate_dynamic_overrides, dry_run=False)
         if dedup.get("removed") or dedup.get("merged"):
             print(
                 f"[scheduler] 🧹 Startup dedup: removed={len(dedup.get('removed', []))}, "

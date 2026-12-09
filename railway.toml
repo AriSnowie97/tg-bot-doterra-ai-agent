@@ -5,8 +5,8 @@
 builder = "NIXPACKS"
 
 [deploy]
-# First syncs content, then runs and supervises bot, web app and helper bots
-startCommand = "python supervisor.py"
+# Single-process async runner + glibc MALLOC_ARENA_MAX=2 to minimize RAM usage (~2-3x lower cost)
+startCommand = "MALLOC_ARENA_MAX=2 python supervisor.py"
 healthcheckPath = "/health"
 healthcheckTimeout = 100
 
