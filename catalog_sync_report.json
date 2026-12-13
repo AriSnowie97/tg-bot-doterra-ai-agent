@@ -1,0 +1,113 @@
+{
+  "markets_checked": 9,
+  "markets_healthy": 0,
+  "healthy_market_codes": [],
+  "total_discovered": 13,
+  "added": [
+    {
+      "slug": "targeted-solutions-detox-bundle",
+      "title": "Detox Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-digestive-bundle",
+      "title": "Digestive Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-focus-bundle",
+      "title": "Focus Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-hormone-bundle",
+      "title": "Hormone Health Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-immune-bundle",
+      "title": "Immune Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-metabolic-bundle",
+      "title": "Metabolic Health Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-pain-bundle",
+      "title": "Pain Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-sleep-bundle",
+      "title": "Sleep Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    },
+    {
+      "slug": "targeted-solutions-stress-bundle",
+      "title": "Stress Bundle",
+      "category": "Набори",
+      "markets": [
+        "US"
+      ],
+      "has_image": true
+    }
+  ],
+  "restored": [],
+  "archived": [],
+  "archive_skipped_reason": "Автоархівацію пропущено (здорових ринків 0 < 3)",
+  "errors": [],
+  "translated": [],
+  "images_fixed": [],
+  "deduped": {
+    "merged": [
+      {
+        "slug": "deep-blue-touch",
+        "added_ua_lines": 49,
+        "added_en_lines": 47,
+        "source": "static"
+      }
+    ],
+    "removed": [
+      {
+        "slug": "deep-blue",
+        "into": "deep-blue-touch",
+        "source": "static"
+      }
+    ],
+    "pruned_markets": []
+  }
+}
