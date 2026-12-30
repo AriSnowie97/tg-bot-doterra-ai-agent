@@ -17,7 +17,10 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
+
+concurrency:
+  group: catalog-sync
+  cancel-in-progress: false
 
 jobs:
   sync-catalog:
@@ -25,6 +28,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 10
+          token: ${{ secrets.CATALOG_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -58,19 +65,16 @@ jobs:
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Create Pull Request with catalog updates
+      - name: Commit and push catalog updates directly to main
         if: steps.changes.outputs.has_changes == 'true'
-        uses: peter-evans/create-pull-request@v7
-        with:
-          token: ${{ secrets.CATALOG_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
-          add-paths: src/content/products
-          commit-message: "chore(catalog): auto-sync new/archived doTERRA global products"
-          branch: "chore/auto-catalog-sync"
-          delete-branch: true
-          title: "🌍 Автооновлення каталогу doTERRA (Європа та США)"
-          body: |
-            Автоматична щотижнева звірка каталогу з офіційними цільовими ринками `doterra.com` (Європа, США, Канада).
-
-            - Нові продукти оформлено за стандартом UA + EN (з офіційними `og:image`).
-            - Продукти, зниклі з усіх здорових ринків 3 перевірки поспіль, архівовано (із захистом від масового видалення).
-            - Після злиття цього PR Railway автоматично перезбере контейнер з оновленими файлами.
+        run: |
+          git config user.name "AriSnowie97"
+          git config user.email "160342977+AriSnowie97@users.noreply.github.com"
+          git add -A src/content/products
+          if git diff --cached --quiet; then
+            echo "No staged changes in src/content/products"
+            exit 0
+          fi
+          git commit -m "chore(catalog): auto-sync new/archived doTERRA products"
+          git pull --rebase origin main
+          git push origin HEAD:main
