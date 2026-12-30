@@ -47,7 +47,7 @@ jobs:
           if [ -n "$MARKETS" ]; then
             EXTRA_ARGS="--markets $MARKETS"
           fi
-          python -m src.catalog_sync --write-files --max-new "$MAX_NEW" $EXTRA_ARGS --json-out catalog_sync_report.json
+          python -m src.catalog_sync --write-files --max-new "$MAX_NEW" $EXTRA_ARGS --json-out "${RUNNER_TEMP}/catalog_sync_report.json"
 
       - name: Check for product file changes
         id: changes
@@ -62,7 +62,8 @@ jobs:
         if: steps.changes.outputs.has_changes == 'true'
         uses: peter-evans/create-pull-request@v7
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.CATALOG_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
+          add-paths: src/content/products
           commit-message: "chore(catalog): auto-sync new/archived doTERRA global products"
           branch: "chore/auto-catalog-sync"
           delete-branch: true
